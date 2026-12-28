@@ -22,6 +22,29 @@ EP:"Guardians of the Galaxy: Cosmic Rewind|Test Track|Frozen Ever After|Remy's R
 HS:"Star Wars: Rise of the Resistance|Millennium Falcon: Smugglers Run|Slinky Dog Dash|Toy Story Mania!|Alien Swirling Saucers|Mickey & Minnie's Runaway Railway|The Twilight Zone Tower of Terror|Rock 'n' Roller Coaster|Star Tours – The Adventures Continue|Indiana Jones Epic Stunt Spectacular|Beauty and the Beast – Live on Stage|Frozen Sing-Along Celebration|The Little Mermaid – A Musical Adventure|Fantasmic!|Wonderful World of Animation|Vacation Fun at Mickey Shorts Theater",
 AK:"Avatar Flight of Passage|Na'vi River Journey|Expedition Everest|Kilimanjaro Safaris|Kali River Rapids|Festival of the Lion King|Finding Nemo: The Big Blue... and Beyond!|Feathered Friends in Flight!|Zootopia: Better Zoogether!|Gorilla Falls Exploration Trail|Maharajah Jungle Trek|Wildlife Express Train|Discovery Island Trails"
 };
+// LANDS · every attraction's land, for the stamp collections: [name, glyph, ink colour, [attractions]]
+const LANDS={
+MK:[["Main Street, U.S.A.","castle","#b23a3a",["Walt Disney World Railroad","Happily Ever After (fireworks)","Disney Festival of Fantasy Parade","Mickey's Magical Friendship Faire"]],
+ ["Adventureland","palm","#2f7d4f",["Pirates of the Caribbean","Jungle Cruise","The Magic Carpets of Aladdin","Walt Disney's Enchanted Tiki Room","Swiss Family Treehouse"]],
+ ["Frontierland","mesa","#b5652b",["Big Thunder Mountain Railroad","Tiana's Bayou Adventure","Country Bear Musical Jamboree"]],
+ ["Liberty Square","bell","#3b5f97",["Haunted Mansion","The Hall of Presidents"]],
+ ["Fantasyland","crown","#8a4f9e",["Seven Dwarfs Mine Train","Peter Pan's Flight","\"it's a small world\"","The Many Adventures of Winnie the Pooh","Under the Sea ~ Journey of The Little Mermaid","Dumbo the Flying Elephant","Mad Tea Party","The Barnstormer","Prince Charming Regal Carrousel","Mickey's PhilharMagic","Enchanted Tales with Belle"]],
+ ["Tomorrowland","rocket","#2a7f8f",["Space Mountain","TRON Lightcycle / Run","Buzz Lightyear's Space Ranger Spin","Astro Orbiter","Tomorrowland Speedway","Tomorrowland Transit Authority PeopleMover","Monsters, Inc. Laugh Floor","Walt Disney's Carousel of Progress"]]],
+EP:[["World Celebration","sphere","#3b5f97",["Spaceship Earth","Journey into Imagination with Figment","Disney and Pixar Short Film Festival"]],
+ ["World Discovery","planet","#8a4f9e",["Guardians of the Galaxy: Cosmic Rewind","Test Track","Mission: SPACE"]],
+ ["World Nature","leaf","#2f7d4f",["Soarin'","Living with the Land","The Seas with Nemo & Friends","Turtle Talk with Crush","Journey of Water, Inspired by Moana"]],
+ ["World Showcase","globe","#b23a3a",["Frozen Ever After","Remy's Ratatouille Adventure","Gran Fiesta Tour Starring The Three Caballeros","The American Adventure","Canada Far and Wide","Reflections of China","Beauty and the Beast Sing-Along","Luminous The Symphony of Us (fireworks)"]]],
+HS:[["Star Wars: Galaxy's Edge","star","#4a5a8a",["Star Wars: Rise of the Resistance","Millennium Falcon: Smugglers Run"]],
+ ["Toy Story Land","block","#c9852a",["Slinky Dog Dash","Toy Story Mania!","Alien Swirling Saucers"]],
+ ["Hollywood Boulevard","clapper","#b23a3a",["Mickey & Minnie's Runaway Railway","Wonderful World of Animation"]],
+ ["Sunset Boulevard","sun","#b5652b",["The Twilight Zone Tower of Terror","Rock 'n' Roller Coaster","Beauty and the Beast – Live on Stage","Fantasmic!"]],
+ ["Echo Lake","wave","#2a7f8f",["Star Tours – The Adventures Continue","Indiana Jones Epic Stunt Spectacular","Frozen Sing-Along Celebration"]],
+ ["Animation Courtyard & Grand Avenue","pencil","#8a4f9e",["The Little Mermaid – A Musical Adventure","Vacation Fun at Mickey Shorts Theater"]]],
+AK:[["Pandora – The World of Avatar","float","#2a7f8f",["Avatar Flight of Passage","Na'vi River Journey"]],
+ ["Asia","peaks","#b23a3a",["Expedition Everest","Kali River Rapids","Maharajah Jungle Trek","Feathered Friends in Flight!"]],
+ ["Africa","acacia","#c9852a",["Kilimanjaro Safaris","Festival of the Lion King","Gorilla Falls Exploration Trail","Wildlife Express Train"]],
+ ["Discovery Island","tree","#2f7d4f",["Zootopia: Better Zoogether!","Discovery Island Trails"]],
+ ["DinoLand U.S.A.","dino","#b5652b",["Finding Nemo: The Big Blue... and Beyond!"]]]};
 const TIERS=[["S","Peak Magic"],["A","Elite Aura"],["B","Classic"],["C","Only if there's no line"],["D","NOT happily ever after"]];
 const TN=Object.fromEntries(TIERS);
 const SCORE={S:5,A:4,B:3,C:2,D:1};
@@ -51,6 +74,8 @@ MK:"Be Our Guest Restaurant|Cinderella's Royal Table|The Crystal Palace|Liberty 
 EP:"Space 220 Restaurant|Le Cellier Steakhouse|Via Napoli Ristorante e Pizzeria|Teppan Edo|Shiki-Sai: Sushi Izakaya|Akershus Royal Banquet Hall|San Angel Inn Restaurante|The Garden Grill|Biergarten Restaurant|Rose & Crown Dining Room|Spice Road Table|Chefs de France|Monsieur Paul|Takumi-Tei|Tutto Italia Ristorante|Nine Dragons Restaurant|Regal Eagle Smokehouse|Sunshine Seasons|Connections Eatery|La Cantina de San Angel|Katsura Grill|Yorkshire County Fish Shop|Tangierine Café|Lotus Blossom Café|Sommerfest|La Crêperie de Paris",
 HS:"Sci-Fi Dine-In Theater Restaurant|50's Prime Time Café|The Hollywood Brown Derby|Mama Melrose's Ristorante Italiano|Hollywood & Vine|Roundup Rodeo BBQ|Docking Bay 7 Food and Cargo|Oga's Cantina|Ronto Roasters|Woody's Lunch Box|ABC Commissary|Backlot Express|Rosie's All-American Café",
 AK:"Tiffins|Yak & Yeti Restaurant|Tusker House Restaurant|Rainforest Cafe|Satu'li Canteen|Flame Tree Barbecue|Pizzafari|Restaurantosaurus|Harambe Market|Yak & Yeti Local Food Cafes|Nomad Lounge"};
+// each ride's land, by id (rides the family added themselves go under "More" for their park)
+const LAND_OF={};for(const [p] of PARKS)LANDS[p].forEach((l,i)=>{for(const n of l[3])LAND_OF[p+"-"+slug(n)]=i});
 const EATS=[];
 for(const [p] of PARKS){for(const n of SNACKS[p].split("|"))EATS.push({id:p+"-s-"+slug(n),name:n,park:p,kind:"snack"});for(const n of DINE[p].split("|"))EATS.push({id:p+"-d-"+slug(n),name:n,park:p,kind:"dine"})}
 const KINDS=[["ride","Rides"],["snack","Snacks"],["dine","Restaurants"]];
@@ -154,7 +179,7 @@ function famAverage(){
 }
 
 // colours: This trip + Log take the chosen colour, Family takes the other one
-const pages=()=>[$("pTrip"),$("pLog"),$("pFam")];
+const pages=()=>[$("pTrip"),$("pFood"),$("pLog"),$("pStamps"),$("pFam")];
 function applySkins(){
   for(const el of pages())el.dataset.skin=skin;
   syncRoot();syncHero();
@@ -197,10 +222,10 @@ function openPlan(){planDay=null;renderPlanSheet();$("planSheet").hidden=false;$
 function closePlan(){$("planSheet").hidden=true}
 // MY RANK · the latest from everyone else, or the awards once they open
 function renderNow(){
-  if(Date.now()>=UNLOCK)return `<button type="button" class="awnow" data-go="2"><span class="lbl">Trip awards</span><b>The results are in ✦</b><small>See who won on Family Ranks →</small></button>`;
+  if(Date.now()>=UNLOCK)return `<button type="button" class="awnow" data-go="4"><span class="lbl">Trip awards</span><b>The results are in ✦</b><small>See who won on Family Ranks →</small></button>`;
   return "";
   const ev=[];return `<h2 class="h"><span>Family right now</span></h2><ul class="feed">${ev.map(e=>{const r=rideById(e.r);return `<li><button type="button" data-r="${esc(r.id)}">${ring(e.t,"sm")}<p><b style="font-weight:600">${esc(nameOf(e.p))}</b> ${e.log?"logged":"ranked"} ${esc(r.name)}<br><small>${esc(TN[e.t])} · ${e.at?esc(ago(e.at)):"earlier"}</small></p></button></li>`}).join("")}</ul>
-  <button type="button" class="more" data-go="2">Everything on Family Ranks →</button>`;
+  <button type="button" class="more" data-go="4">Everything on Family Ranks →</button>`;
 }
 const factHTML=()=>`<button type="button" class="fact soft press" id="fact" aria-label="Fun fact, tap for another"><span class="fs" aria-hidden="true">✦</span><span id="factT" aria-live="polite">${esc(FACTS[factI])}</span></button>`;
 function nextFact(){factI=(factI+1)%FACTS.length;const el=$("factT");if(!el)return;
@@ -261,7 +286,7 @@ function routeHTML(today,ti){
   return `<button type="button" class="mg mgroute" data-plan aria-label="The trip route. Open the plan">${`<svg viewBox="0 0 150 60" aria-hidden="true">${s}</svg>`}${mgT(L)}</button>`;
 }
 // MY RANK · today's three games, and how the family did
-let gDay=null,footTaps=[];
+let gDay=null,footTaps=[],justStamp=null;
 function gamesHub(){
   const today=dayKey(Date.now()),ti=daysBetween(GAME_START,today);
   if(ti<0)return "";
@@ -273,6 +298,76 @@ function gamesHub(){
   ${fam.length?`<div class="gscore"><div class="gshd"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}</div>${fam.map(p=>`<div><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}</div>`).join("")}</div>`:""}
   ${last>0?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last+1)].map((_,j)=>`<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`).join("")}</div>`:""}
   ${tripBoard()}`;
+}
+
+// one row of a log list: your log, or a ranking with no log
+function recRow(e,fa){const r=itemById(e.r),f=fa[e.r];
+  const meta=(e.log&&unsent.has(e.id)?`<span class="sync">Sending…</span> `:e.log&&justSent.has(e.id)?`<span class="sync ok">✓ Sent</span> `:"")+(e.log?`${dayWord(e.k)} · ${PERN[e.p]}${e.w.length?" · with "+esc(joinN(e.w.map(id=>nameOf(personById(id))))):""}`:`Ranked · ${e.at?dayWord(e.k):"earlier"}`);
+  return `<li class="${e.log&&e.id===justLogged?"new":""}"><button type="button" data-r="${esc(r.id)}"${e.log?` data-log="${esc(e.id)}"`:""}>${ring(e.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack · ":kindOf(r)==="dine"?"Meal · ":""}${meta}</small>${e.n?`<span class="nt">“${esc(e.n)}”</span>`:""}</span><span class="fa">${f?ring(f.t,"xs")+`<b>${fmt1(f.avg)}</b>`:`<small>—</small>`}</span></button></li>`}
+
+// FOOD · every snack and meal you've logged, and the family's favourites
+let foodKind="all";
+function renderFood(){
+  const logs=myLogs(),mt=myTiers(),fa=famAverage(),isFood=id=>{const k=kindOf(itemById(id));return k==="snack"||k==="dine"};
+  const want=id=>foodKind==="all"?isFood(id):kindOf(itemById(id))===foodKind;
+  const fl=logs.filter(e=>want(e.r)),logged=new Set(fl.map(e=>e.r));
+  const rows=fl.map(e=>({...e,log:1})).concat(Object.entries(mt).filter(([id,v])=>tierOf(v)&&itemById(id)&&want(id)&&!logged.has(id)).map(([id,v])=>{const at=+v.at||0;return{r:id,t:v.t,at,k:dayKey(at)}}))
+    .sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.at-a.at);
+  const all=logs.filter(e=>isFood(e.r)),nS=new Set(all.filter(e=>kindOf(itemById(e.r))==="snack").map(e=>e.r)).size,nD=new Set(all.filter(e=>kindOf(itemById(e.r))==="dine").map(e=>e.r)).size;
+  const favs=Object.entries(fa).filter(([id])=>want(id)).sort((a,b)=>b[1].avg-a[1].avg||b[1].n-a[1].n).slice(0,5);
+  const lk=foodKind==="dine"?"dine":"snack";
+  $("pFood").innerHTML=topRow("FOOD")+`<div class="fh"><h1 class="h">Food &amp; snacks</h1><span class="lbl">${nS+nD} tried</span></div>
+  <p class="fsub">${nS} snack${nS===1?"":"s"} · ${nD} restaurant${nD===1?"":"s"}</p>
+  <div class="kinds" role="group" aria-label="Show">${[["all","All"],["snack","Snacks"],["dine","Restaurants"]].map(([k,n])=>`<button type="button" data-fdk="${k}" aria-pressed="${foodKind===k}">${n}</button>`).join("")}</div>
+  <h2 class="h"><span>Your food log</span><span class="lbl">${rows.length}</span></h2><div class="colhead"><span>YOUR TIER · ${foodKind==="dine"?"PLACE":"FOOD"}</span><span>FAMILY AVG</span></div>
+  ${rows.length?`<ul class="rec">${rows.map(e=>recRow(e,fa)).join("")}</ul>`:`<p class="empty">Nothing yet. Log a ${foodKind==="dine"?"meal":"snack"} and it shows up here.</p>`}
+  <button type="button" class="flog" data-flog="${lk}">✦ Log a ${lk==="dine"?"restaurant":"snack"}</button>
+  ${favs.length?`<h2 class="h"><span>Family favourites</span><span class="lbl">Top ${favs.length}</span></h2><span class="h2s">Highest family average</span>
+  <ul class="rec">${favs.map(([id,f])=>{const r=itemById(id);return `<li><button type="button" data-r="${esc(id)}">${ring(f.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack":"Meal"} · ${PN[r.park]} · ${f.n} rating${f.n>1?"s":""}</small></span><span class="fa"><b>${fmt1(f.avg)}</b></span></button></li>`}).join("")}</ul>`:""}
+  <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>FOOD</span></div>`;
+}
+
+// STAMPS · a stamp for every attraction, postmarked once you've logged it. One page per park, one sheet per land
+let stampPark=null,stampLand=null;
+// land covers: photos for these lands (cover-mk-0.webp …); the rest get a painted placeholder
+const COVERS={MK:[0,1,2,3,4,5]};
+// each land's line and the badge for stamping all of it
+const LAND_TXT={MK:[["Where the day starts and the fireworks end","Main Street Regular"],["Jungle rivers, pirates and tiki drums","Jungle Skipper"],["Red rock, runaway trains and the bayou","Frontier Trailblazer"],["Colonial lanterns and 999 happy haunts","Liberty Patriot"],["Every storybook, all in one village","Storybook Dreamer"],["The future, as seen from 1971","Space Ranger"]],
+EP:[["The sphere, the fountains and Figment","Spaceship Earthling"],["Cosmic coasters and test drives","Galaxy Racer"],["Gardens, reefs and flowing water","Nature Keeper"],["Eleven countries around one lagoon","World Traveler"]],
+HS:[["A smugglers' outpost on Batuu","Black Spire Pilot"],["Life at the size of a toy","Andy's Favorite"],["Old Hollywood under the searchlights","Hollywood Insider"],["Storms, guitars and Fantasmic nights","Sunset Thrill-Seeker"],["Stunts and starships on the lake","Stunt Double"],["Where cartoons come to life","Animator's Apprentice"]],
+AK:[["Floating mountains and glowing rivers","Banshee Rider"],["Everest, temples and river rapids","Yeti Spotter"],["The savanna and the village of Harambe","Safari Ranger"],["Under the Tree of Life","Tree of Life Keeper"],["Fossils and a deep blue sea","Fossil Finder"]]};
+const GLYPH={castle:'<path d="M8 34V18l3-3 3 3v4h4v-8l2-3 2 3v8h4v-4l3-3 3 3v16zM18 34v-6a2 2 0 0 1 4 0v6"/>',palm:'<path d="M20 34c0-8 1-14 2-19M22 15c-4-4-9-4-12-1 4-1 8 0 12 1zm0 0c3-5 8-6 12-4-4 0-8 2-12 4zm0 0c-1-5-5-8-10-8 4 2 7 5 10 8zm0 0c2-4 6-6 10-5-4 1-7 3-10 5zM12 34h16"/>',mesa:'<path d="M5 33l7-13h5l3-6h7l8 19zM26 8a3 3 0 1 0 0 .1"/>',bell:'<path d="M20 7v3M13 27c0-9 1-15 7-15s7 6 7 15zM11 27h18M20 27v4"/><circle cx="20" cy="32" r="1.6"/>',crown:'<path d="M8 28l-2-15 8 7 6-11 6 11 8-7-2 15zM9 32h22"/>',rocket:'<path d="M20 5c5 5 6 13 4 21h-8c-2-8-1-16 4-21zM16 26l-4 5 5-1M24 26l4 5-5-1M18 31l2 4 2-4"/><circle cx="20" cy="15" r="2.5"/>',sphere:'<circle cx="20" cy="18" r="11"/><path d="M9 18h22M20 7l-6 11 6 11 6-11zM12 11l16 14M28 11L12 25M16 33h8M20 29v4"/>',planet:'<circle cx="20" cy="20" r="8"/><ellipse cx="20" cy="20" rx="16" ry="5" transform="rotate(-20 20 20)"/>',leaf:'<path d="M9 31C9 17 17 9 32 8c0 15-8 23-23 23zM9 31l14-14"/>',globe:'<circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="6" ry="13"/><path d="M7 20h26M9 13h22M9 27h22"/>',star:'<path d="M20 5l3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/>',block:'<rect x="9" y="9" width="22" height="22" rx="2"/><path d="M20 13l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"/>',clapper:'<path d="M8 17h24v15H8zM8 17l2-7 23 3-1 4M14 11l-2 6M21 12l-2 5M28 13l-1 4"/>',sun:'<path d="M6 29h28M10 29a10 10 0 0 1 20 0M20 12v3M11 16l2 2M29 16l-2 2M8 33h24"/>',wave:'<path d="M5 16c4-4 7 4 11 0s7 4 11 0 5 2 8 0M5 23c4-4 7 4 11 0s7 4 11 0 5 2 8 0M5 30c4-4 7 4 11 0s7 4 11 0 5 2 8 0"/>',pencil:'<path d="M9 31l3-9L26 8l6 6-14 14zM12 22l6 6M23 11l6 6"/>',float:'<path d="M9 15c3-6 19-6 22 0-2 5-6 7-11 7s-9-2-11-7zM14 22l-1 6M20 22v9M26 22l1 5M7 33c4-3 8 1 12-1"/>',peaks:'<path d="M4 33l11-20 6 10 4-6 11 16zM15 13l-3 6 3-1 3 2"/>',acacia:'<path d="M6 15c6-5 22-5 28 0-6 3-22 3-28 0zM20 18v15M20 24l-6-6M20 22l5-4M10 33h20"/>',tree:'<circle cx="20" cy="15" r="9"/><path d="M20 24v9M16 33h8M20 28l-4-3M20 27l4-3"/>',dino:'<path d="M14 31c-3 0-4-3-3-6s4-5 9-5 8 2 9 5-1 6-4 6c-2 0-3-2-6-2s-3 2-5 2zM12 17a2.5 3.5 0 1 0 0 .1M20 13a2.5 3.5 0 1 0 0 .1M28 17a2.5 3.5 0 1 0 0 .1"/>'};
+function stampsOf(pid){const out={};for(const e of logsOf(personById(pid))){const r=rideById(e.r);if(!r)continue;if(!out[e.r]||e.at<out[e.r])out[e.r]=e.at}return out}
+// the land a ride belongs to, and whether every other stamp in it is already yours (so this log completes it)
+function landDoneBy(id){const r=rideById(id);if(!r||!(id in LAND_OF))return "";const got=stampsOf(myId);if(got[id])return "";
+  const L=LANDS[r.park][LAND_OF[id]],ids=L[3].map(n=>r.park+"-"+slug(n));return ids.every(x=>x===id||got[x])?L[0]:""}
+function landsFor(p){const ls=LANDS[p].map(([n,g,c,list],i)=>{const t=(LAND_TXT[p]||[])[i]||[];return{n,g,c,i,tag:t[0]||"",badge:t[1]||n,ids:list.map(x=>p+"-"+slug(x))}});
+  const more=rides().filter(r=>r.park===p&&!(r.id in LAND_OF)).map(r=>r.id);if(more.length)ls.push({n:"More from the family",g:"star",c:"#5a6170",i:-1,tag:"Rides the family added",badge:"Trailblazer",ids:more});return ls}
+const coverArt=(p,l)=>(COVERS[p]||[]).includes(l.i)?`<img src="cover-${p.toLowerCase()}-${l.i}.webp?v=1" alt="" decoding="async">`:`<svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg>`;
+function renderStamps(){
+  const got=stampsOf(myId);
+  if(!stampPark){const t=dayKey(Date.now()),dp=TRIP.includes(t)?dayParks(t):[];stampPark=dp[0]||"MK"}
+  const tot=(p)=>{let a=0,b=0;for(const l of landsFor(p))for(const id of l.ids){b++;if(got[id])a++}return[a,b]};
+  const all=PARKS.reduce((s,[p])=>{const [a,b]=tot(p);return[s[0]+a,s[1]+b]},[0,0]);
+  const ls=landsFor(stampPark);
+  const done=ls.filter(l=>l.ids.every(id=>got[id])).length,[pa,pb]=tot(stampPark);
+  const md=at=>keyLabel(dayKey(at),{month:"short",day:"numeric"}).toUpperCase();
+  const stamp=(l,id,j)=>{const r=rideById(id),at=got[id];return `<button type="button" class="stamp${at?" on":""}${id===justStamp?" new":""}" style="--sc:${l.c}" data-r="${esc(id)}" aria-label="${esc(r.name)}${at?", stamped":", not stamped yet"}"><span class="si"><span class="sv">No. ${j+1}</span><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg><b>${esc(r.name)}</b><span class="sf">${esc(PN[r.park])}</span></span>${at?`<span class="pm" aria-hidden="true"><i>${md(at)}</i><small>2027</small></span>`:""}</button>`};
+  if(stampLand!=null&&ls[stampLand]){const l=ls[stampLand],n=l.ids.filter(id=>got[id]).length,full=n===l.ids.length,last=full?Math.max(...l.ids.map(id=>got[id])):0;
+    $("pStamps").innerHTML=topRow("COLLECTIONS")+`<button type="button" class="lback" data-land="-1">‹ All ${esc(SHORT[stampPark])} lands</button>
+    <div class="lhero" style="--sc:${l.c}">${coverArt(stampPark,l)}<b>${esc(l.n)}</b></div>
+    <span class="lab2">LAND · ${esc(PN[stampPark].toUpperCase())}</span><p class="ltag">${esc(l.tag)}</p>
+    <div class="lprog"><div class="lbar"><i style="width:${(n/l.ids.length*100).toFixed(1)}%"></i></div><span>${n} / ${l.ids.length}</span></div>
+    <div class="ssheet" style="--sc:${l.c}">${l.ids.map((id,j)=>stamp(l,id,j)).join("")}</div>
+    <div class="lbadge${full?" on":""}"><span class="hex"><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg></span><small>LAND BADGE</small><b>${esc(l.badge)}</b><p>${full?`Earned ${keyLabel(dayKey(last),{weekday:"short",month:"short",day:"numeric"})}`:`Stamp all ${l.ids.length} to earn`}</p></div>
+    <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;return}
+  $("pStamps").innerHTML=topRow("COLLECTIONS")+`<div class="fh"><h1 class="h">Stamps</h1><span class="lbl">${all[0]} / ${all[1]}</span></div>
+  <p class="fsub">Log a ride to stamp it · fill every land in a park</p>
+  <div class="spk" role="group" aria-label="Park">${PARKS.map(([p,n])=>{const [a,b]=tot(p);return `<button type="button" data-spk="${p}" aria-pressed="${stampPark===p}" style="--pc:${pc(p)}"><span class="pd"></span>${SHORT[p]}<small>${a}/${b}</small></button>`}).join("")}</div>
+  <div class="spsum"><b>${pa}<small>/ ${pb}</small></b><p>${esc(PN[stampPark])} stamps<span>${done} of ${ls.length} land${ls.length>1?"s":""} complete</span></p></div>
+  <div class="covs">${ls.map((l,j)=>{const n=l.ids.filter(id=>got[id]).length,full=n===l.ids.length;
+    return `<button type="button" class="cov${full?" full":""}" data-land="${j}" style="--sc:${l.c}" aria-label="${esc(l.n)}, ${n} of ${l.ids.length} stamped"><span class="cv">${coverArt(stampPark,l)}<b>${esc(l.n)}</b>${full?`<span class="cvseal">✦ Complete</span>`:""}</span><small>${n} of ${l.ids.length} stamped</small></button>`}).join("")}</div>
+  <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;
 }
 
 // FIREBASE USAGE · only on a phone where it was turned on
@@ -336,9 +431,7 @@ function renderTrip(){
   const items=logs.map(e=>({...e,log:1})).concat(Object.entries(mt).filter(([id,v])=>tierOf(v)&&itemById(id)&&!logged.has(id)).map(([id,v])=>{const at=+v.at||0;return{r:id,t:v.t,at,k:dayKey(at)}}))
     .sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:(a.log&&b.log?(PERI[b.p]-PERI[a.p]):0)||b.at-a.at);
   const shown=recAll?items:items.slice(0,12);
-  const recent=shown.map(e=>{const r=itemById(e.r),f=fa[e.r];
-    const meta=(e.log&&unsent.has(e.id)?`<span class="sync">Sending…</span> `:e.log&&justSent.has(e.id)?`<span class="sync ok">✓ Sent</span> `:"")+(e.log?`${dayWord(e.k)} · ${PERN[e.p]}${e.w.length?" · with "+esc(joinN(e.w.map(id=>nameOf(personById(id))))):""}`:`Ranked · ${e.at?dayWord(e.k):"earlier"}`);
-    return `<li class="${e.log&&e.id===justLogged?"new":""}"><button type="button" data-r="${esc(r.id)}"${e.log?` data-log="${esc(e.id)}"`:""}>${ring(e.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack · ":kindOf(r)==="dine"?"Meal · ":""}${meta}</small>${e.n?`<span class="nt">“${esc(e.n)}”</span>`:""}</span><span class="fa">${f?ring(f.t,"xs")+`<b>${fmt1(f.avg)}</b>`:`<small>—</small>`}</span></button></li>`}).join("");
+  const recent=shown.map(e=>recRow(e,fa)).join("");
   const ws=others(),wc={};for(const p of ws)wc[p.id]=0;for(const e of logs)for(const id of e.w)if(id in wc)wc[id]++;
   const maxW=Math.max(1,...Object.values(wc));
   const name=myName();
@@ -572,7 +665,7 @@ function drawChart(){
 }
 
 function renderAll(){
-  applySkins();renderTrip();renderList();renderFam();renderPark();applySkins();
+  applySkins();renderTrip();renderFood();renderList();renderStamps();renderFam();renderPark();applySkins();
   requestAnimationFrame(drawChart);
 }
 
@@ -634,14 +727,15 @@ async function logRide(){
   const id=openId,t=pickT,now=Date.now(),lid=newId("l"),before=myTiers()[id]?{...myTiers()[id]}:null;
   const w=others().map(p=>p.id).filter(x=>pickW.includes(x));
   logging=true;$("go").innerHTML='<span class="spin" aria-hidden="true"></span>Logging…';
+  const done=landDoneBy(id);
   const saving=save({tiers:{[id]:tierVal(id,t,now)},logs:{[lid]:{r:id,t,at:now,p:pickP,w,n:$("shN").value.trim().slice(0,80)}}});
   unsent.add(lid);
   const rt=()=>{renderTrip();applySkins()};
   saving.then(ok=>{unsent.delete(lid);if(ok){justSent.add(lid);setTimeout(()=>{justSent.delete(lid);rt()},4000)}rt()});
   const fast=await Promise.race([saving,new Promise(r=>setTimeout(()=>r(null),700))]);
-  logging=false;justLogged=lid;closeSheet();celebrate(t);
-  toast(offline||(fast===null&&navigator.onLine===false)?`Saved on your phone · it sends when you have signal`:`Logged · ${TN[t]} · ${itemById(id).name}`,()=>{unsent.delete(lid);save({logs:{[lid]:null},tiers:{[id]:before}});toast("Undone. That log is gone.")});
-  if(page!==0)go(0);
+  logging=false;justLogged=lid;justStamp=rideById(id)&&!stampsOf(myId)[id]?id:null;closeSheet();celebrate(done?"S":t);setTimeout(()=>{justStamp=null},2500);
+  toast(offline||(fast===null&&navigator.onLine===false)?`Saved on your phone · it sends when you have signal`:done?`Stamped · ${done} complete ✦`:`Logged · ${TN[t]} · ${itemById(id).name}`,()=>{unsent.delete(lid);save({logs:{[lid]:null},tiers:{[id]:before}});toast("Undone. That log is gone.")});
+  if(page===2)go(0);
 }
 function rankOnly(){
   if(!openId||!pickT||!ready())return;
@@ -735,13 +829,13 @@ vpFix();addEventListener("resize",vpFix);
 // pager
 const pager=$("pager");
 function go(i,instant){pager.scrollTo({left:i*pager.clientWidth,behavior:instant?"auto":"smooth"})}
-const HASH=["trip","log","family"];
+const HASH=["trip","food","log","stamps","family"];
 function setPage(i){
   if(i===page)return;page=i;
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-selected",+b.dataset.go===i));
   syncRoot();history.replaceState(null,"",location.search+(i?"#"+HASH[i]:""));
-  if(i===2)requestAnimationFrame(drawChart);
-  if(i===1)autoPark();
+  if(i===4)requestAnimationFrame(drawChart);
+  if(i===2)autoPark();
 }
 pager.addEventListener("scroll",()=>{const w=pager.clientWidth;if(w)setPage(Math.round(pager.scrollLeft/w))},{passive:true});
 // swipes: up/down only scrolls the page; a clearly sideways swipe changes pages (no side-to-side sway)
@@ -750,9 +844,9 @@ pager.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closes
 pager.addEventListener("touchmove",e=>{if(!on)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
   if(!lock){if(!e.cancelable){lock="y";return}if(Math.abs(dx)<12&&Math.abs(dy)<12)return;lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y"}
   if(lock!=="x")return;if(e.cancelable)e.preventDefault();
-  const w=pager.clientWidth,max=w*2;let v=sl0-dx;if(v<0)v/=3;if(v>max)v=max+(v-max)/3;pager.scrollLeft=Math.max(0,Math.min(max,v))},{passive:false});
+  const w=pager.clientWidth,max=w*4;let v=sl0-dx;if(v<0)v/=3;if(v>max)v=max+(v-max)/3;pager.scrollLeft=Math.max(0,Math.min(max,v))},{passive:false});
 const end=e=>{if(!on)return;on=false;if(lock!=="x")return;const t=e.changedTouches[0],dx=t.clientX-x0,w=pager.clientWidth,fast=Math.abs(dx)/Math.max(1,Date.now()-t0)>.4;
-  const from=Math.round(sl0/w);let to=from;if(dx<-w*.25||(fast&&dx<-30))to=from+1;else if(dx>w*.25||(fast&&dx>30))to=from-1;go(Math.max(0,Math.min(2,to)))};
+  const from=Math.round(sl0/w);let to=from;if(dx<-w*.25||(fast&&dx<-30))to=from+1;else if(dx>w*.25||(fast&&dx>30))to=from-1;go(Math.max(0,Math.min(4,to)))};
 pager.addEventListener("touchend",end,{passive:true});pager.addEventListener("touchcancel",end,{passive:true});}
 new ResizeObserver(()=>{go(page,true);drawChart()}).observe(pager);
 
@@ -771,6 +865,10 @@ document.addEventListener("click",e=>{
   const gp=e.target.closest("[data-gpast]");if(gp){gDay=+gp.dataset.gpast;renderTrip();applySkins();return}
   if(e.target.closest("[data-foot]")){const n=Date.now();footTaps=footTaps.filter(x=>n-x<3000);footTaps.push(n);
     if(footTaps.length>=5){footTaps=[];const on=LS.get("admin")!=="1";LS.set("admin",on?"1":"0");toast(on?"Firebase usage panel on · only on this phone":"Firebase usage panel off");renderTrip();applySkins()}return}
+  const fdk=e.target.closest("[data-fdk]");if(fdk){foodKind=fdk.dataset.fdk;renderFood();applySkins();return}
+  const fl=e.target.closest("[data-flog]");if(fl){logKind=fl.dataset.flog;renderList();go(2);return}
+  const spk=e.target.closest("[data-spk]");if(spk){stampPark=spk.dataset.spk;stampLand=null;renderStamps();applySkins();return}
+  const ld=e.target.closest("[data-land]");if(ld){const v=+ld.dataset.land;stampLand=v<0?null:v;renderStamps();applySkins();$("pStamps").scrollTo(0,0);return}
   const ta=e.target.closest("[data-ta]");if(ta){triviaAnswer(+ta.dataset.ta);return}
   const tl=e.target.closest("[data-tl]");if(tl){timelineTap(+tl.dataset.tl);return}
   if(e.target.closest("[data-tla]")){timelineCheck();return}
@@ -812,7 +910,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Enter"||e.key==="Backspace"||/^[a-z1-4]$/i.test(e.key)){e.preventDefault();gameKey(e.key.length===1?e.key.toUpperCase():e.key)}return}
   if(e.key==="Escape"){if(!$("sheet").hidden){closeSheet();return}closePlan();closePark();$("nameSheet").hidden=true;closePhotoSheet();closeView();return}
   if(!$("sheet").hidden||!$("parkSheet").hidden||!$("nameSheet").hidden||!$("photoSheet").hidden||!$("pv").hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.key==="ArrowRight")go(Math.min(2,page+1));if(e.key==="ArrowLeft")go(Math.max(0,page-1));
+  if(e.key==="ArrowRight")go(Math.min(4,page+1));if(e.key==="ArrowLeft")go(Math.max(0,page-1));
 });
 $("q").addEventListener("input",renderList);
 $("nameForm").addEventListener("submit",e=>{
