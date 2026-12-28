@@ -191,7 +191,7 @@ function renderPlanSheet(){
   requestAnimationFrame(()=>{const box=$("plDays"),btn=box.querySelector(`[data-pd="${day}"]`);if(!btn)return;const x=btn.offsetLeft+btn.offsetWidth/2;
     $("plSp").style.width=Math.max(0,x-20)+"px";tip.style.transform=`translateX(${Math.max(0,Math.min(x-20,box.offsetWidth-tip.offsetWidth))}px)`});
   $("plList").innerHTML=items.map(([t,w,n,list],i)=>{const st=isToday?(i<cur?"past":i===cur?"now":i===cur+1?"next":""):"";
-    return `<li class="${st}"${st==="now"?' id="plNow"':""}><span class="tm">${t12(t)}</span><span class="wt"><b>${esc(w)}</b>${st==="now"?`<em>Now</em>`:st==="next"?`<em>Next</em>`:""}${n?`<small>${esc(n)}</small>`:""}${list?`<span class="rl">${list.map(r=>`<span>${esc(r)}</span>`).join("")}</span>`:""}</span></li>`}).join("");
+    return `<li class="${st}"${st==="now"?' id="plNow"':""}><span class="tm">${t12(t)}</span><span class="pw"><b>${esc(w)}</b>${st==="now"?`<em>Now</em>`:st==="next"?`<em>Next</em>`:""}${n?`<small>${esc(n)}</small>`:""}${list?`<span class="rl">${list.map(r=>`<span>${esc(r)}</span>`).join("")}</span>`:""}</span></li>`}).join("");
 }
 function openPlan(){planDay=null;renderPlanSheet();$("planSheet").hidden=false;$("planSheet").querySelector(".sh").focus();const L=$("plList"),n=$("plNow");L.scrollTop=n?Math.max(0,n.offsetTop-L.offsetTop-80):0}
 function closePlan(){$("planSheet").hidden=true}
