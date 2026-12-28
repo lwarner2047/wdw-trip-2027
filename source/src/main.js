@@ -228,8 +228,8 @@ const mg=(svg,lines,cls="")=>`<div class="mg${cls?" "+cls:""}">${svg}${mgT(lines
 const T=(x,y,t,o="")=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" ${o}>${t}</text>`;
 function mgSpread(c){const top=Math.max(...c),m=Math.max(1,top),acc=c.indexOf(top);
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${c.map((v,i)=>{const h=v?14+62*v/m:8;return `<rect x="${11.5+i*17}" y="${(86-h).toFixed(1)}" width="11" height="${h.toFixed(1)}" rx="5.5" ${i===acc&&top?GF:INK} opacity="${v?1:.22}"/>`}).join("")}</svg>`}
-function mgTarget(pct){return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="10" opacity=".22"/><circle cx="50" cy="50" r="31" fill="none" stroke="currentColor" stroke-width="10" opacity=".5"/><circle cx="50" cy="50" r="22" ${GF}/>${T(50,55.5,pct+"%",'font-size="15" style="fill:#10203d"')}</svg>`}
-function mgPodium(){return `<svg viewBox="0 0 100 100" aria-hidden="true">${[[12,40,"2"],[38,60,"1"],[64,28,"3"]].map(([x,h,n])=>`<rect x="${x}" y="${84-h}" width="24" height="${h}" rx="3" ${n==="1"?GF:INK}/>${T(x+12,84-h+15,n,`font-size="12" style="fill:${n==="1"?"#10203d":"var(--bg)"}"`)}`).join("")}<line x1="6" y1="85" x2="94" y2="85" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`}
+function mgTarget(pct){return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-width="10" opacity=".22"/><circle cx="50" cy="50" r="31" fill="none" stroke="currentColor" stroke-width="10" opacity=".5"/><circle cx="50" cy="50" r="22" ${GF}/>${T(50,55.5,pct+"%",'font-size="15" style="fill:var(--ongold)"')}</svg>`}
+function mgPodium(){return `<svg viewBox="0 0 100 100" aria-hidden="true">${[[12,40,"2"],[38,60,"1"],[64,28,"3"]].map(([x,h,n])=>`<rect x="${x}" y="${84-h}" width="24" height="${h}" rx="3" ${n==="1"?GF:INK}/>${T(x+12,84-h+15,n,`font-size="12" style="fill:${n==="1"?"var(--ongold)":"var(--bg)"}"`)}`).join("")}<line x1="6" y1="85" x2="94" y2="85" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`}
 function podiumHTML(top){
   return `<div class="mg mgpod">${mgPodium()}<div class="mgt">${top.slice(0,3).map((o,i)=>`<button type="button" class="mgr${i?" mgl":""}" data-r="${esc(o.r.id)}">${i+1} · ${esc(o.r.name)}${i?"":`<small>${fmt1(o.avg)} avg · ${esc(TN[tierFor(o.avg)])}</small>`}</button>`).join("")}</div></div>`}
 // one dot per person on the D–S scale, gold = the family average
@@ -562,12 +562,12 @@ function drawChart(){
       const top=[...rs].sort((a,b)=>b[1]-a[1]||b[2]-a[2])[0],words=shortName(rideById(top[0]).name).split(" ");let l1="",l2="";
       words.forEach(w=>{if((l1+" "+w).trim().length<=11&&!l2)l1=(l1+" "+w).trim();else l2=(l2+" "+w).trim()});
       if(l2.length>13)l2=l2.slice(0,12)+"…";
-      body=`<path d="M${cx} ${y-sz}Q${cx} ${y} ${cx+sz} ${y}Q${cx} ${y} ${cx} ${y+sz}Q${cx} ${y} ${cx-sz} ${y}Q${cx} ${y} ${cx} ${y-sz}Z" fill="#E9BC63" stroke="${bg}" stroke-width="1"/><rect x="${cx-16}" y="${y+sz+4}" width="32" height="16" rx="8" fill="${bg}" stroke="${line}"/><text x="${cx}" y="${y+sz+15.5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" font-weight="600" fill="${ink}">${fmt1(av)}</text>
+      body=`<path d="M${cx} ${y-sz}Q${cx} ${y} ${cx+sz} ${y}Q${cx} ${y} ${cx} ${y+sz}Q${cx} ${y} ${cx-sz} ${y}Q${cx} ${y} ${cx} ${y-sz}Z" style="fill:var(--gold)" stroke="${bg}" stroke-width="1"/><rect x="${cx-16}" y="${y+sz+4}" width="32" height="16" rx="8" fill="${bg}" stroke="${line}"/><text x="${cx}" y="${y+sz+15.5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" font-weight="600" fill="${ink}">${fmt1(av)}</text>
       <text x="${cx}" y="${H-B+22}" text-anchor="middle" font-size="8.5" letter-spacing="1" font-family="IBM Plex Mono,monospace" fill="${mute}">TOP RIDE</text><text x="${cx}" y="${H-B+36}" text-anchor="middle" font-size="10" font-weight="600" font-family="Space Grotesk,sans-serif" fill="${ink}">${esc(l1)}</text>${l2?`<text x="${cx}" y="${H-B+49}" text-anchor="middle" font-size="10" font-weight="600" font-family="Space Grotesk,sans-serif" fill="${ink}">${esc(l2)}</text>`:""}`;
     }else body=`<text x="${cx}" y="${T+ch/2+4}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="13" fill="${mute}">—</text>`;
     g+=`<g data-fp="${k}" style="cursor:pointer" opacity="${dim?.45:1}"><title>${esc(name)}${o.n?`: average ${fmt1(o.s/o.n)} from ${o.n} rating${o.n===1?"":"s"}`:": no ratings yet"}</title><rect x="${x0}" y="${T-40}" width="${col}" height="${H-T+34}" fill="transparent"/>${body}</g>`;
   });
-  if(pts.length>1)g=`<polyline points="${pts.map(p=>p.map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#E9BC63" stroke-width="1.2" stroke-dasharray="3 4"/>`+g;
+  if(pts.length>1)g=`<polyline points="${pts.map(p=>p.map(z=>z.toFixed(1)).join(",")).join(" ")}" fill="none" style="stroke:var(--gold)" stroke-width="1.2" stroke-dasharray="3 4"/>`+g;
   svg.innerHTML=g;
 }
 
