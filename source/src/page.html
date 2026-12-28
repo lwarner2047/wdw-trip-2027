@@ -207,9 +207,11 @@ h2.h{font-size:22px;margin:30px 0 6px;display:flex;justify-content:space-between
 .search:focus{outline:0;box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi),0 0 0 2px var(--ink)}
 html,body{touch-action:manipulation} /* no double-tap zoom anywhere */
 .parks,.quick{touch-action:manipulation}
-.parks{display:flex;gap:8px;overflow-x:auto;padding:14px 20px 10px;margin:0 -20px;scrollbar-width:none}
+.parks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px 0 10px}
 .parks::-webkit-scrollbar,.quick::-webkit-scrollbar{display:none}
-.parks button{flex:none;border:0;background:var(--bg);box-shadow:-3px -3px 7px var(--hi),3px 3px 8px var(--lo);border-radius:99px;padding:6px 14px;font:500 12px "IBM Plex Mono",monospace;min-height:40px;display:flex;gap:6px;align-items:center;color:var(--mute);transition:box-shadow .15s}
+.parks button{border:0;min-height:52px;border-radius:16px;background:var(--bg);color:var(--mute);box-shadow:-3px -3px 7px var(--hi),3px 3px 8px var(--lo);display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 2px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.04em;transition:box-shadow .15s}
+.parks button small{font-weight:500;font-size:10.5px}
+.parks .pd{width:8px;height:8px;border-radius:50%;background:var(--pc)}
 .parks button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 2px 2px 6px var(--lo),inset -2px -2px 6px var(--hi)}
 .quick{display:flex;gap:8px;overflow-x:auto;padding:2px 20px;margin:0 -20px;scrollbar-width:none}
 .quick button{flex:none;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 14px 5px 5px;font-size:13.5px;font-weight:500;min-height:44px}
@@ -305,7 +307,7 @@ html.shortvp .tabbar{padding-bottom:6px} /* iPhone home-screen app whose screen 
 @media (max-width:359px){.tabbar{padding-left:6px;padding-right:6px;gap:2px}.tabbar button{font-size:10px;letter-spacing:.02em;padding:0}}
 .tabbar .lg{width:62px;height:62px;border-radius:50%;background:var(--gold);color:var(--ongold);margin-top:-26px;box-shadow:0 0 0 5px var(--bar),0 8px 22px rgba(4,20,50,.3);display:grid;place-items:center;gap:0;font-size:11px;letter-spacing:.08em;font-weight:600}
 .tabbar .lg span{font-size:20px;line-height:1}
-.tabbar .lg[aria-selected=true]{box-shadow:0 0 0 5px var(--bar),0 0 0 6px var(--gold)}
+.tabbar .lg[aria-selected=true]{color:var(--ongold);box-shadow:0 0 0 5px var(--bar),0 0 0 6px var(--gold)}
 .note{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;margin:0;padding:9px 14px;border-radius:12px;background:var(--ink);color:var(--bg);font:500 12px/1.4 "IBM Plex Mono",monospace;text-align:center;box-shadow:0 8px 24px rgba(4,20,50,.25)}
 .note:empty{display:none}
 
@@ -376,7 +378,7 @@ html.shortvp .tabbar{padding-bottom:6px} /* iPhone home-screen app whose screen 
 .lstick{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;margin:0 -20px;padding:6px 20px 4px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .lstick::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:inherit}
 .lstick::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
-.parks .tday{font:600 8.5px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:99px;background:var(--ink);color:var(--bg)}
+.parks .tday{font:600 8px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:2px 5px;border-radius:99px;background:var(--ink);color:var(--bg)}
 .sync{font:600 10px "IBM Plex Mono",monospace;color:#b07a1e}.sync::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px;animation:blink 1.2s ease-in-out infinite}
 .sync.ok{color:inherit}.sync.ok::before{display:none}
 h2 .sync{font-size:10px}
@@ -478,11 +480,15 @@ h2 .sync{font-size:10px}
 .lbhow summary{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);cursor:pointer;padding:4px 0}
 .lbhow .lbkey{padding:4px 0 2px}
 .fsub{margin:6px 0 14px;font:500 12px "IBM Plex Mono",monospace;color:var(--mute)}
-.flog{display:block;width:100%;margin:12px 0 4px;min-height:48px;border:0;border-radius:99px;background:var(--gold);color:var(--ongold);font:600 13px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase}
-.flog:active{transform:scale(.98)}
 .spk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
 .spk button{border:0;min-height:52px;border-radius:16px;background:var(--bg);color:var(--mute);box-shadow:-3px -3px 7px var(--hi),3px 3px 8px var(--lo);display:grid;justify-items:center;align-content:center;gap:2px;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.04em}
 .spk button small{font-weight:500;font-size:10.5px}
+.fpk{margin:10px 0 6px}
+.fshow{margin:0 0 4px}
+.fadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 4px}
+.fadd input{margin:0;min-height:46px;font-size:16px;border:0;border-radius:16px;padding:0 16px;background:var(--well);box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
+.fadd input:focus{outline:0;box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi),0 0 0 2px var(--ink)}
+.fadd .btn2{min-height:46px;padding:0 20px}
 .spk .pd{width:8px;height:8px;border-radius:50%;background:var(--pc)}
 .spk button[aria-pressed=true]{color:var(--ink);box-shadow:inset 2px 2px 6px var(--lo),inset -2px -2px 6px var(--hi)}
 .spsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:end;margin:0 0 8px}
@@ -658,7 +664,6 @@ button.mg{width:100%;border:0;background:none;padding:0;text-align:left;font:inh
       <h1 class="h t" id="logT">Log a ride</h1>
       <div class="stepper" aria-label="Step 1 of 3: pick one"><div class="cur"><i><b></b></i><small id="logStep">1 · Ride</small></div><div><i><b></b></i><small>2 · Tier</small></div><div><i><b></b></i><small>3 · When &amp; who</small></div></div>
       <div class="lstick">
-      <div class="kinds" id="lkinds" role="group" aria-label="What to log"></div>
       <input class="search" id="q" type="search" placeholder="Search rides, shows, fireworks…" aria-label="Search rides" autocomplete="off">
       <div class="parks" id="parks"></div>
       </div>
