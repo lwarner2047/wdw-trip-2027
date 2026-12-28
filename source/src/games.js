@@ -41,7 +41,7 @@ export function openGame(k,day,i){
   G={k,day,i,st:load(k,day)};
   if(!G.st)G.st=k==="t"?{q:0,a:[]}:k==="l"?{o:tlStart(i),lock:[],sel:null,tries:0}:k==="g"?{order:shuffle(GROUPS[i].flatMap(([,w])=>w)),sel:[],solved:[],m:0,tried:[]}:{f:{},dir:"A",cur:null,t:0};
   const S=A.$("gameSheet");S.hidden=false;S.dataset.k=k;
-  A.$("gLab").textContent=`Puzzle #${i+1} · ${k==="t"?"Five Disney questions":k==="l"?"Oldest at the top":k==="g"?"Four Disney groups of four":"Disney-themed clues"}`;
+  A.$("gLab").textContent=`Puzzle #${i+1} · ${k==="t"?"Five Disney questions":k==="l"?"Oldest at the top":k==="g"?"Four groups of four":"Disney-themed clues"}`;
   A.$("gT").textContent=k==="t"?"Disney Trivia":k==="l"?"Disney Timeline":k==="g"?"Disney Groups":"Disney Mini";
   if(k==="t"&&!G.st.done&&G.st.a[G.st.q]!=null){if(G.st.q>=QN-1){G.st.done=1;G.st.res={n:G.st.a.filter((a,q)=>a===right(i,q)).length,ok:1};A.onDone(k,day,G.st.res);keep()}else G.st.q++}
   render();S.querySelector(".sh").focus();
@@ -50,7 +50,14 @@ export function openGame(k,day,i){
 export function closeGame(){if(!G)return;clearInterval(tick);if(G.k==="x"&&!G.st.done&&G.t0)G.st.t=Math.floor((Date.now()-G.t0)/1000);keep();A.$("gameSheet").hidden=true;G=null}
 export const gameOpen=()=>!!G;
 function finish(res){res.at=Date.now();A.$("gMsg").classList.remove("on");G.st.done=1;G.st.res=res;keep();clearInterval(tick);A.onDone(G.k,G.day,res);if(res.ok&&(G.k!=="t"||res.n>=4))A.celebrate("S")}
-function render(){const k=G.k,kb=k==="x"&&!G.st.done;A.$("gBody").innerHTML=k==="t"?triviaHTML():k==="l"?timelineHTML():k==="g"?groupsHTML():miniHTML();A.$("gKeys").innerHTML=kb?keysHTML():"";A.$("gKeys").hidden=!kb}
+// Groups tiles: shrink a tile's text until its longest word fits on one line
+let fitCv=null;
+function fitTiles(){fitCv=fitCv||document.createElement("canvas").getContext("2d");
+  for(const t of document.querySelectorAll(".gtile")){t.style.fontSize="";const cs=getComputedStyle(t),f=parseFloat(cs.fontSize),inner=t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    if(!inner)continue;fitCv.font=`${cs.fontWeight} ${f}px ${cs.fontFamily}`;
+    const wide=Math.max(...t.textContent.toUpperCase().split(/[\s\-/]+/).map(w=>fitCv.measureText(w).width+w.length*f*.02));
+    if(wide>inner)t.style.fontSize=Math.max(7,Math.floor(f*inner/wide*10)/10)+"px"}}
+function render(){const k=G.k,kb=k==="x"&&!G.st.done;A.$("gBody").innerHTML=k==="t"?triviaHTML():k==="l"?timelineHTML():k==="g"?groupsHTML():miniHTML();if(k==="g")fitTiles();A.$("gKeys").innerHTML=kb?keysHTML():"";A.$("gKeys").hidden=!kb}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // the on-screen keyboard for the mini
@@ -110,7 +117,7 @@ const GCOL=["S","A","B","C"];
 function groupsHTML(){const P=GROUPS[G.i],st=G.st,E=A.esc;
   const solved=st.solved.map(ci=>`<div class="gsol" style="background:var(--${GCOL[ci]})"><b>${E(P[ci][0])}</b><span>${P[ci][1].map(E).join(", ")}</span></div>`).join("");
   const left=st.order.filter(w=>!st.solved.some(ci=>P[ci][1].includes(w)));
-  const tiles=left.map(w=>`<button type="button" class="gtile${st.sel.includes(w)?" on":""}${w.length>9?" sm":""}" data-gw="${E(w)}" aria-pressed="${st.sel.includes(w)}">${E(w)}</button>`).join("");
+  const tiles=left.map(w=>`<button type="button" class="gtile${st.sel.includes(w)?" on":""}" data-gw="${E(w)}" aria-pressed="${st.sel.includes(w)}">${E(w)}</button>`).join("");
   const dots=[0,1,2,3].map(i=>`<i class="${i<4-st.m?"":"used"}"></i>`).join("");
   return `<div class="gwrap">${solved}<div class="ggrid">${tiles}</div></div>`+(st.done?`<div class="gres"><b>${st.res.ok?(st.res.m?`Solved with ${st.res.m} mistake${st.res.m>1?"s":""}`:"Perfect ✦"):"Out of tries"}</b><small>New puzzle tomorrow at midnight</small></div>`
     :`<div class="gmis"><span>Mistakes left</span><span class="dots" aria-label="${4-st.m} mistakes left">${dots}</span></div>

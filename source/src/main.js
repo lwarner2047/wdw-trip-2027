@@ -331,7 +331,7 @@ function renderFood(){
   <div class="kinds fshow" role="group" aria-label="Show">${[["all","All"],["snack","Snacks"],["dine","Restaurants"]].map(([k,n])=>`<button type="button" data-fdk="${k}" aria-pressed="${foodKind===k}">${n}</button>`).join("")}</div><div class="colhead"><span>YOUR TIER · ${foodKind==="dine"?"PLACE":"FOOD"}</span><span>FAMILY AVG</span></div>
   ${rows.length?`<ul class="rec">${rows.map(e=>recRow(e,fa)).join("")}</ul>`:`<p class="empty">Nothing yet. Pick a ${foodKind==="dine"?"restaurant":"snack"} above and it shows up here.</p>`}
   ${favs.length?`<h2 class="h"><span>Family favourites</span><span class="lbl">Top ${favs.length}</span></h2><span class="h2s">Highest family average</span>
-  <ul class="rec">${favs.map(([id,f])=>{const r=itemById(id);return `<li><button type="button" data-r="${esc(id)}">${ring(f.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack":"Meal"} · ${PN[r.park]} · ${f.n} rating${f.n>1?"s":""}</small></span><span class="fa"><b>${fmt1(f.avg)}</b></span></button></li>`}).join("")}</ul>`:""}
+  <ul class="rec">${favs.map(([id,f])=>{const r=itemById(id);return `<li><button type="button" data-r="${esc(id)}">${ring(f.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack":"Meal"} · ${{MK:"MK",EP:"EPCOT",HS:"Studios",AK:"Animal Kingdom"}[r.park]} · ${f.n} rating${f.n>1?"s":""}</small></span><span class="fa"><b>${fmt1(f.avg)}</b></span></button></li>`}).join("")}</ul>`:""}
   <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>FOOD</span></div>`;
   const ni=$("fAddName");if(ni&&kv){ni.value=kv;if(kf)ni.focus()}
 }
@@ -433,11 +433,11 @@ function renderTrip(){
   if(ti>=0)dayV=`${pad(ti+1)} of ${pad(TRIP.length)}`;
   else if(today<TRIP[0]){const n=daysBetween(today,TRIP[0]);dayL="Trip in";dayV=n+" day"+(n>1?"s":"")}
   else{dayL="Trip";dayV="Done ✦"}
-  const nToday=logs.filter(e=>e.k===today).length;
+  const nToday=logs.filter(e=>e.k===today&&kindOf(itemById(e.r))==="ride").length;
   const dc={};for(const id in mt){const t=tierOf(mt[id]);if(t&&rideById(id))dc[t]=(dc[t]||0)+1}
-  // recently logged: your logs, plus rides you ranked without logging
-  const logged=new Set(logs.map(e=>e.r));
-  const items=logs.map(e=>({...e,log:1})).concat(Object.entries(mt).filter(([id,v])=>tierOf(v)&&itemById(id)&&!logged.has(id)).map(([id,v])=>{const at=+v.at||0;return{r:id,t:v.t,at,k:dayKey(at)}}))
+  // recently logged: your ride logs, plus rides you ranked without logging (food lives on the Food tab)
+  const isRide=id=>kindOf(itemById(id))==="ride",rideLogs=logs.filter(e=>isRide(e.r)),logged=new Set(rideLogs.map(e=>e.r));
+  const items=rideLogs.map(e=>({...e,log:1})).concat(Object.entries(mt).filter(([id,v])=>tierOf(v)&&itemById(id)&&isRide(id)&&!logged.has(id)).map(([id,v])=>{const at=+v.at||0;return{r:id,t:v.t,at,k:dayKey(at)}}))
     .sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:(a.log&&b.log?(PERI[b.p]-PERI[a.p]):0)||b.at-a.at);
   const shown=recAll?items:items.slice(0,12);
   const recent=shown.map(e=>recRow(e,fa)).join("");
