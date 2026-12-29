@@ -32,5 +32,5 @@ open('dist/index.html','w').write(h.replace(tag,'<script type="module">\n'+js+'\
 PY
 cp icon.png dist/
 rm -rf dist/hero; for f in hero/*.webp; do cp "$f" "dist/hero-$(basename "$f")"; done  # header paintings: upload the hero-*.webp files next to index.html
-rm -f dist/cover-*.webp; for f in cover/*.webp; do cp "$f" "dist/cover-$(basename "$f")"; done  # land covers for Stamps: upload next to index.html too
+rm -f dist/cover-*.webp dist/stamp-*.webp; for f in stamp/*.webp; do cp "$f" "dist/stamp-$(basename "$f")"; done  # engraved land stamps for the Stamps album (made from cover/ by stamp/make.py): upload next to index.html too
 cp dist/index.html index.html  # same finished file, so either copy works

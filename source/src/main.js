@@ -34,17 +34,14 @@ EP:[["World Celebration","sphere","#3b5f97",["Spaceship Earth","Journey into Ima
  ["World Discovery","planet","#8a4f9e",["Guardians of the Galaxy: Cosmic Rewind","Test Track","Mission: SPACE"]],
  ["World Nature","leaf","#2f7d4f",["Soarin'","Living with the Land","The Seas with Nemo & Friends","Turtle Talk with Crush","Journey of Water, Inspired by Moana"]],
  ["World Showcase","globe","#b23a3a",["Frozen Ever After","Remy's Ratatouille Adventure","Gran Fiesta Tour Starring The Three Caballeros","The American Adventure","Canada Far and Wide","Reflections of China","Beauty and the Beast Sing-Along","Luminous The Symphony of Us (fireworks)"]]],
-HS:[["Star Wars: Galaxy's Edge","star","#4a5a8a",["Star Wars: Rise of the Resistance","Millennium Falcon: Smugglers Run"]],
+HS:[["Star Wars","star","#4a5a8a",["Star Wars: Rise of the Resistance","Millennium Falcon: Smugglers Run","Star Tours – The Adventures Continue"]],
  ["Toy Story Land","block","#c9852a",["Slinky Dog Dash","Toy Story Mania!","Alien Swirling Saucers"]],
- ["Hollywood Boulevard","clapper","#b23a3a",["Mickey & Minnie's Runaway Railway","Wonderful World of Animation"]],
- ["Sunset Boulevard","sun","#b5652b",["The Twilight Zone Tower of Terror","Rock 'n' Roller Coaster","Beauty and the Beast – Live on Stage","Fantasmic!"]],
- ["Echo Lake","wave","#2a7f8f",["Star Tours – The Adventures Continue","Indiana Jones Epic Stunt Spectacular","Frozen Sing-Along Celebration"]],
- ["Animation Courtyard & Grand Avenue","pencil","#8a4f9e",["The Little Mermaid – A Musical Adventure","Vacation Fun at Mickey Shorts Theater"]]],
+ ["Hollywood Boulevard","clapper","#b23a3a",["Mickey & Minnie's Runaway Railway","Wonderful World of Animation","Indiana Jones Epic Stunt Spectacular","Frozen Sing-Along Celebration","The Little Mermaid – A Musical Adventure","Vacation Fun at Mickey Shorts Theater"]],
+ ["Sunset Boulevard","sun","#b5652b",["The Twilight Zone Tower of Terror","Rock 'n' Roller Coaster","Beauty and the Beast – Live on Stage","Fantasmic!"]]],
 AK:[["Pandora – The World of Avatar","float","#2a7f8f",["Avatar Flight of Passage","Na'vi River Journey"]],
- ["Asia","peaks","#b23a3a",["Expedition Everest","Kali River Rapids","Maharajah Jungle Trek","Feathered Friends in Flight!"]],
+ ["Asia","peaks","#b23a3a",["Expedition Everest","Kali River Rapids","Maharajah Jungle Trek","Feathered Friends in Flight!","Finding Nemo: The Big Blue... and Beyond!"]],
  ["Africa","acacia","#c9852a",["Kilimanjaro Safaris","Festival of the Lion King","Gorilla Falls Exploration Trail","Wildlife Express Train"]],
- ["Discovery Island","tree","#2f7d4f",["Zootopia: Better Zoogether!","Discovery Island Trails"]],
- ["DinoLand U.S.A.","dino","#b5652b",["Finding Nemo: The Big Blue... and Beyond!"]]]};
+ ["Discovery Island","tree","#2f7d4f",["Zootopia: Better Zoogether!","Discovery Island Trails"]]]};
 const TIERS=[["S","Peak Magic"],["A","Elite Aura"],["B","Classic"],["C","Only if there's no line"],["D","NOT happily ever after"]];
 const TN=Object.fromEntries(TIERS);
 const SCORE={S:5,A:4,B:3,C:2,D:1};
@@ -337,46 +334,64 @@ function renderFood(){
 }
 
 // STAMPS · a stamp for every attraction, postmarked once you've logged it. One page per park, one sheet per land
-let stampPark=null,stampLand=null;
-// land covers: photos for these lands (cover-mk-0.webp …); the rest get a painted placeholder
-const COVERS={MK:[0,1,2,3,4,5]};
+let stampLand=null,justLand=null,holdRide=null; // stampLand: "MK:3" while a land page is open; justLand: the land that just got its stamp; holdRide: its last ride, kept unstamped until the moment shows it
 // each land's line and the badge for stamping all of it
 const LAND_TXT={MK:[["Where the day starts and the fireworks end","Main Street Regular"],["Jungle rivers, pirates and tiki drums","Jungle Skipper"],["Red rock, runaway trains and the bayou","Frontier Trailblazer"],["Colonial lanterns and 999 happy haunts","Liberty Patriot"],["Every storybook, all in one village","Storybook Dreamer"],["The future, as seen from 1971","Space Ranger"]],
 EP:[["The sphere, the fountains and Figment","Spaceship Earthling"],["Cosmic coasters and test drives","Galaxy Racer"],["Gardens, reefs and flowing water","Nature Keeper"],["Eleven countries around one lagoon","World Traveler"]],
-HS:[["A smugglers' outpost on Batuu","Black Spire Pilot"],["Life at the size of a toy","Andy's Favorite"],["Old Hollywood under the searchlights","Hollywood Insider"],["Storms, guitars and Fantasmic nights","Sunset Thrill-Seeker"],["Stunts and starships on the lake","Stunt Double"],["Where cartoons come to life","Animator's Apprentice"]],
-AK:[["Floating mountains and glowing rivers","Banshee Rider"],["Everest, temples and river rapids","Yeti Spotter"],["The savanna and the village of Harambe","Safari Ranger"],["Under the Tree of Life","Tree of Life Keeper"],["Fossils and a deep blue sea","Fossil Finder"]]};
+HS:[["Batuu, Black Spire and a trip to the stars","Black Spire Pilot"],["Life at the size of a toy","Andy's Favorite"],["Searchlights, stunts and showtunes","Hollywood Insider"],["Storms, guitars and Fantasmic nights","Sunset Thrill-Seeker"]],
+AK:[["Floating mountains and glowing rivers","Banshee Rider"],["Everest, temples, rapids and the big blue","Yeti Spotter"],["The savanna and the village of Harambe","Safari Ranger"],["Under the Tree of Life","Tree of Life Keeper"]]};
 const GLYPH={castle:'<path d="M8 34V18l3-3 3 3v4h4v-8l2-3 2 3v8h4v-4l3-3 3 3v16zM18 34v-6a2 2 0 0 1 4 0v6"/>',palm:'<path d="M20 34c0-8 1-14 2-19M22 15c-4-4-9-4-12-1 4-1 8 0 12 1zm0 0c3-5 8-6 12-4-4 0-8 2-12 4zm0 0c-1-5-5-8-10-8 4 2 7 5 10 8zm0 0c2-4 6-6 10-5-4 1-7 3-10 5zM12 34h16"/>',mesa:'<path d="M5 33l7-13h5l3-6h7l8 19zM26 8a3 3 0 1 0 0 .1"/>',bell:'<path d="M20 7v3M13 27c0-9 1-15 7-15s7 6 7 15zM11 27h18M20 27v4"/><circle cx="20" cy="32" r="1.6"/>',crown:'<path d="M8 28l-2-15 8 7 6-11 6 11 8-7-2 15zM9 32h22"/>',rocket:'<path d="M20 5c5 5 6 13 4 21h-8c-2-8-1-16 4-21zM16 26l-4 5 5-1M24 26l4 5-5-1M18 31l2 4 2-4"/><circle cx="20" cy="15" r="2.5"/>',sphere:'<circle cx="20" cy="18" r="11"/><path d="M9 18h22M20 7l-6 11 6 11 6-11zM12 11l16 14M28 11L12 25M16 33h8M20 29v4"/>',planet:'<circle cx="20" cy="20" r="8"/><ellipse cx="20" cy="20" rx="16" ry="5" transform="rotate(-20 20 20)"/>',leaf:'<path d="M9 31C9 17 17 9 32 8c0 15-8 23-23 23zM9 31l14-14"/>',globe:'<circle cx="20" cy="20" r="13"/><ellipse cx="20" cy="20" rx="6" ry="13"/><path d="M7 20h26M9 13h22M9 27h22"/>',star:'<path d="M20 5l3 12 12 3-12 3-3 12-3-12-12-3 12-3z"/>',block:'<rect x="9" y="9" width="22" height="22" rx="2"/><path d="M20 13l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"/>',clapper:'<path d="M8 17h24v15H8zM8 17l2-7 23 3-1 4M14 11l-2 6M21 12l-2 5M28 13l-1 4"/>',sun:'<path d="M6 29h28M10 29a10 10 0 0 1 20 0M20 12v3M11 16l2 2M29 16l-2 2M8 33h24"/>',wave:'<path d="M5 16c4-4 7 4 11 0s7 4 11 0 5 2 8 0M5 23c4-4 7 4 11 0s7 4 11 0 5 2 8 0M5 30c4-4 7 4 11 0s7 4 11 0 5 2 8 0"/>',pencil:'<path d="M9 31l3-9L26 8l6 6-14 14zM12 22l6 6M23 11l6 6"/>',float:'<path d="M9 15c3-6 19-6 22 0-2 5-6 7-11 7s-9-2-11-7zM14 22l-1 6M20 22v9M26 22l1 5M7 33c4-3 8 1 12-1"/>',peaks:'<path d="M4 33l11-20 6 10 4-6 11 16zM15 13l-3 6 3-1 3 2"/>',acacia:'<path d="M6 15c6-5 22-5 28 0-6 3-22 3-28 0zM20 18v15M20 24l-6-6M20 22l5-4M10 33h20"/>',tree:'<circle cx="20" cy="15" r="9"/><path d="M20 24v9M16 33h8M20 28l-4-3M20 27l4-3"/>',dino:'<path d="M14 31c-3 0-4-3-3-6s4-5 9-5 8 2 9 5-1 6-4 6c-2 0-3-2-6-2s-3 2-5 2zM12 17a2.5 3.5 0 1 0 0 .1M20 13a2.5 3.5 0 1 0 0 .1M28 17a2.5 3.5 0 1 0 0 .1"/>'};
 function stampsOf(pid){const out={};for(const e of logsOf(personById(pid))){const r=rideById(e.r);if(!r)continue;if(!out[e.r]||e.at<out[e.r])out[e.r]=e.at}return out}
 // the land a ride belongs to, and whether every other stamp in it is already yours (so this log completes it)
 function landDoneBy(id){const r=rideById(id);if(!r||!(id in LAND_OF))return "";const got=stampsOf(myId);if(got[id])return "";
-  const L=LANDS[r.park][LAND_OF[id]],ids=L[3].map(n=>r.park+"-"+slug(n));return ids.every(x=>x===id||got[x])?L[0]:""}
+  const i=LAND_OF[id],L=LANDS[r.park][i],ids=L[3].map(n=>r.park+"-"+slug(n));return ids.every(x=>x===id||got[x])?{n:L[0],p:r.park,i}:""}
 function landsFor(p){const ls=LANDS[p].map(([n,g,c,list],i)=>{const t=(LAND_TXT[p]||[])[i]||[];return{n,g,c,i,tag:t[0]||"",badge:t[1]||n,ids:list.map(x=>p+"-"+slug(x))}});
   const more=rides().filter(r=>r.park===p&&!(r.id in LAND_OF)).map(r=>r.id);if(more.length)ls.push({n:"More from the family",g:"star",c:"#5a6170",i:-1,tag:"Rides the family added",badge:"Trailblazer",ids:more});return ls}
-const coverArt=(p,l)=>(COVERS[p]||[]).includes(l.i)?`<img src="cover-${p.toLowerCase()}-${l.i}.webp?v=1" alt="" decoding="async">`:`<svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg>`;
+// STAMP ALBUM · one engraved stamp per land (stamp/*.webp, made from cover/*.webp); finish every ride in a land to earn it
+const SINK={MK:"#1f3a66",EP:"#2d6a3e",HS:"#7a2e2a",AK:"#644616"},EST={MK:"1971",EP:"1982",HS:"1989",AK:"1998"};
+const stampArt=(p,l)=>l.i>=0?`<img src="stamp-${p.toLowerCase()}-${l.i}.webp?v=1" alt="" decoding="async">`:`<svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg>`;
+const engStamp=(p,l)=>`<span class="perf"><span class="eng" style="--i:${SINK[p]}">${stampArt(p,l)}<span class="ban">${esc(l.n)}<small>${esc(PN[p])}</small></span></span></span>`;
+function postmark(at){const d=keyLabel(dayKey(at),{month:"short",day:"numeric"}).toUpperCase();
+  return `<svg class="apm" viewBox="0 0 70 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="24" cy="35" r="20"/><circle cx="24" cy="35" r="15.5" stroke-width=".7"/><path d="M44 25q6-3 12 0t12 0M44 30q6-3 12 0t12 0M44 35q6-3 12 0t12 0M44 40q6-3 12 0t12 0M44 45q6-3 12 0t12 0"/></g><text x="24" y="37" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="6.5" fill="currentColor">${d}</text><text x="24" y="45" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="5.5" fill="currentColor">2027</text><text x="24" y="26.5" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="4.2" letter-spacing=".4" fill="currentColor">WDW</text></svg>`}
+function landState(l,got){const n=l.ids.filter(id=>got[id]).length,full=n>0&&n===l.ids.length;return{n,full,last:full?Math.max(...l.ids.map(id=>got[id])):0}}
+const tripSpan=()=>`${keyLabel(TRIP[0],{month:"short",day:"numeric"})} – ${keyLabel(TRIP[TRIP.length-1],{day:"numeric"})}, ${TRIP[0].slice(0,4)}`;
 function renderStamps(){
-  const got=stampsOf(myId);
-  if(!stampPark){const t=dayKey(Date.now()),dp=TRIP.includes(t)?dayParks(t):[];stampPark=dp[0]||"MK"}
-  const tot=(p)=>{let a=0,b=0;for(const l of landsFor(p))for(const id of l.ids){b++;if(got[id])a++}return[a,b]};
-  const all=PARKS.reduce((s,[p])=>{const [a,b]=tot(p);return[s[0]+a,s[1]+b]},[0,0]);
-  const ls=landsFor(stampPark);
-  const done=ls.filter(l=>l.ids.every(id=>got[id])).length,[pa,pb]=tot(stampPark);
-  const md=at=>keyLabel(dayKey(at),{month:"short",day:"numeric"}).toUpperCase();
-  const stamp=(l,id,j)=>{const r=rideById(id),at=got[id];return `<button type="button" class="stamp${at?" on":""}${id===justStamp?" new":""}" style="--sc:${l.c}" data-r="${esc(id)}" aria-label="${esc(r.name)}${at?", stamped":", not stamped yet"}"><span class="si"><span class="sv">No. ${j+1}</span><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg><b>${esc(r.name)}</b><span class="sf">${esc(PN[r.park])}</span></span>${at?`<span class="pm" aria-hidden="true"><i>${md(at)}</i><small>2027</small></span>`:""}</button>`};
-  if(stampLand!=null&&ls[stampLand]){const l=ls[stampLand],n=l.ids.filter(id=>got[id]).length,full=n===l.ids.length,last=full?Math.max(...l.ids.map(id=>got[id])):0;
-    $("pStamps").innerHTML=topRow("COLLECTIONS")+`<button type="button" class="lback" data-land="-1">‹ All ${esc(SHORT[stampPark])} lands</button>
-    <div class="lhero" style="--sc:${l.c}">${coverArt(stampPark,l)}<b>${esc(l.n)}</b></div>
-    <span class="lab2">LAND · ${esc(PN[stampPark].toUpperCase())}</span><p class="ltag">${esc(l.tag)}</p>
-    <div class="lprog"><div class="lbar"><i style="width:${(n/l.ids.length*100).toFixed(1)}%"></i></div><span>${n} / ${l.ids.length}</span></div>
-    <div class="ssheet" style="--sc:${l.c}">${l.ids.map((id,j)=>stamp(l,id,j)).join("")}</div>
-    <div class="lbadge${full?" on":""}"><span class="hex"><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg></span><small>LAND BADGE</small><b>${esc(l.badge)}</b><p>${full?`Earned ${keyLabel(dayKey(last),{weekday:"short",month:"short",day:"numeric"})}`:`Stamp all ${l.ids.length} to earn`}</p></div>
-    <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;return}
-  $("pStamps").innerHTML=topRow("COLLECTIONS")+`<div class="fh"><h1 class="h">Stamps</h1><span class="lbl">${all[0]} / ${all[1]}</span></div>
-  <p class="fsub">Log a ride to stamp it · fill every land in a park</p>
-  <div class="spk" role="group" aria-label="Park">${PARKS.map(([p,n])=>{const [a,b]=tot(p);return `<button type="button" data-spk="${p}" aria-pressed="${stampPark===p}" style="--pc:${pc(p)}"><span class="pd"></span>${SHORT[p]}<small>${a}/${b}</small></button>`}).join("")}</div>
-  <div class="spsum"><b>${pa}<small>/ ${pb}</small></b><p>${esc(PN[stampPark])} stamps<span>${done} of ${ls.length} land${ls.length>1?"s":""} complete</span></p></div>
-  <div class="covs">${ls.map((l,j)=>{const n=l.ids.filter(id=>got[id]).length,full=n===l.ids.length;
-    return `<button type="button" class="cov${full?" full":""}" data-land="${j}" style="--sc:${l.c}" aria-label="${esc(l.n)}, ${n} of ${l.ids.length} stamped"><span class="cv">${coverArt(stampPark,l)}<b>${esc(l.n)}</b>${full?`<span class="cvseal">✦ Complete</span>`:""}</span><small>${n} of ${l.ids.length} stamped</small></button>`}).join("")}</div>
+  const got=stampsOf(myId),me=personById(myId);if(holdRide)delete got[holdRide];const md=at=>keyLabel(dayKey(at),{month:"short",day:"numeric"});
+  const head=`<div class="topr"><div class="brand">✦ WDW TRIP '27 <span>· COLLECTIONS</span></div><span class="anm">${esc(me?me.name:"")}</span></div>`;
+  const parks=PARKS.map(([p])=>({p,ls:landsFor(p)}));
+  if(stampLand){const [p,j]=stampLand.split(":"),l=(landsFor(p)||[])[+j];
+    if(l){const st=landState(l,got);
+      $("pStamps").innerHTML=head+`<button type="button" class="lback" data-land="-1">‹ Stamp album</button>
+      <div class="abig">${st.full?`<span class="hinge">${engStamp(p,l)}${postmark(st.last)}</span>`:`<span class="aslot">${stampArt(p,l)}<i>${esc(l.n)}</i></span>`}</div>
+      <span class="lab2">LAND · ${esc(PN[p].toUpperCase())}</span><h2 class="anm2">${esc(l.n)}</h2><p class="ltag">${esc(l.tag)}</p>
+      <div class="lprog"><div class="lbar"><i style="width:${(st.n/l.ids.length*100).toFixed(1)}%"></i></div><span>${st.n} / ${l.ids.length} rides</span></div>
+      <ul class="achk">${l.ids.map(id=>{const r=rideById(id);if(!r)return "";const at=got[id];return `<li><button type="button" class="${at?"on":""}" data-r="${esc(id)}"><span class="bx" aria-hidden="true"></span><b>${esc(r.name)}</b><small>${at?esc(md(at)):"Not yet"}</small></button></li>`}).join("")}</ul>
+      <div class="lbadge${st.full?" on":""}"><span class="hex"><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg></span><small>LAND BADGE</small><b>${esc(l.badge)}</b><p>${st.full?`Earned ${keyLabel(dayKey(st.last),{weekday:"short",month:"short",day:"numeric"})}`:`Ride all ${l.ids.length} to earn the stamp`}</p></div>
+      <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;return}
+    stampLand=null}
+  const flat=parks.flatMap(({p,ls})=>ls.map(l=>({p,l,...landState(l,got)})));
+  const nl=flat.filter(x=>x.full).length,rg=flat.reduce((a,x)=>a+x.n,0),rt=flat.reduce((a,x)=>a+x.l.ids.length,0);
+  const cell=(p,l,j)=>{const st=landState(l,got),k=p+":"+j,left=l.ids.length-st.n;
+    if(st.full)return `<button type="button" class="acell on${k===justLand?" new":""}" data-land="${k}" aria-label="${esc(l.n)}, stamped ${esc(md(st.last))}"><span class="hinge">${engStamp(p,l)}${postmark(st.last)}</span><b>${esc(l.n)}</b><small>Stamped ${esc(md(st.last))}</small></button>`;
+    return `<button type="button" class="acell" data-land="${k}" aria-label="${esc(l.n)}, ${left} ride${left>1?"s":""} to go"><span class="aslot">${stampArt(p,l)}<i>${esc(l.n)}</i></span><small>${left} ride${left>1?"s":""} to go</small><span class="adots" aria-hidden="true">${l.ids.map(id=>`<i${got[id]?' class="on"':""}></i>`).join("")}</span></button>`};
+  $("pStamps").innerHTML=head+`<h1 class="atl">Stamp Album</h1><p class="awho">Walt Disney World · ${esc(tripSpan())}</p>
+  <div class="aticks" aria-hidden="true">${flat.map(x=>`<i${x.full?` class="on" style="--i:${SINK[x.p]}"`:""}></i>`).join("")}</div>
+  <div class="atl2"><span>${nl} of ${flat.length} lands stamped</span><span>${rg} / ${rt} rides</span></div>
+  ${parks.map(({p,ls})=>`<section class="asec"><div class="aph"><b>${esc(PN[p].toUpperCase())}</b><span class="orn">✦</span><span>Est. ${EST[p]} · ${ls.filter(l=>landState(l,got).full).length} of ${ls.length} stamps</span></div><div class="ag">${ls.map((l,j)=>cell(p,l,j)).join("")}</div></section>`).join("")}
   <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;
+}
+// the moment a land is finished: a hand stamp comes down and the land's stamp inks in
+function landMoment(d){const l=(landsFor(d.p)||[])[d.i];if(!l)return;
+  const k=d.p+":"+d.i,el=document.createElement("div");el.className="lm";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",`${l.n} complete`);
+  el.innerHTML=`<div class="lmc"><span class="lmst hinge">${engStamp(d.p,l)}${postmark(Date.now())}</span><span class="lmh" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="lmt"><small>LAND COMPLETE · ${l.ids.length} OF ${l.ids.length} RIDES</small><h2>${esc(l.n)}</h2><p>${esc(l.tag)}</p><span class="lmb">✦ ${esc(l.badge)} badge</span></div>
+  <button type="button" class="lmgo">Put it in my album</button>`;
+  document.body.appendChild(el);
+  const close=to=>{el.remove();document.removeEventListener("keydown",esc_);holdRide=null;if(!to){renderStamps();applySkins()}if(to){justLand=k;stampLand=null;go(3);renderStamps();applySkins();
+    requestAnimationFrame(()=>{const c=$("pStamps").querySelector(`[data-land="${k}"]`);if(c)c.scrollIntoView({block:"center"})});setTimeout(()=>{justLand=null},2600)}};
+  const esc_=e=>{if(e.key==="Escape")close(false)};document.addEventListener("keydown",esc_);
+  el.addEventListener("click",e=>{if(e.target.closest(".lmgo"))close(true);else if(e.target===el)close(false)});
+  setTimeout(()=>el.querySelector(".lmgo").focus(),50);
 }
 
 // FIREBASE USAGE · only on a phone where it was turned on
@@ -737,14 +752,14 @@ async function logRide(){
   const id=openId,t=pickT,now=Date.now(),lid=newId("l"),before=myTiers()[id]?{...myTiers()[id]}:null;
   const w=others().map(p=>p.id).filter(x=>pickW.includes(x));
   logging=true;$("go").innerHTML='<span class="spin" aria-hidden="true"></span>Logging…';
-  const done=landDoneBy(id);
+  const done=landDoneBy(id);if(done)holdRide=id;
   const saving=save({tiers:{[id]:tierVal(id,t,now)},logs:{[lid]:{r:id,t,at:now,p:pickP,w,n:$("shN").value.trim().slice(0,80)}}});
   unsent.add(lid);
   const rt=()=>{renderTrip();applySkins()};
   saving.then(ok=>{unsent.delete(lid);if(ok){justSent.add(lid);setTimeout(()=>{justSent.delete(lid);rt()},4000)}rt()});
   const fast=await Promise.race([saving,new Promise(r=>setTimeout(()=>r(null),700))]);
-  logging=false;justLogged=lid;justStamp=rideById(id)&&!stampsOf(myId)[id]?id:null;closeSheet();celebrate(done?"S":t);setTimeout(()=>{justStamp=null},2500);
-  toast(offline||(fast===null&&navigator.onLine===false)?`Saved on your phone · it sends when you have signal`:done?`Stamped · ${done} complete ✦`:`Logged · ${TN[t]} · ${itemById(id).name}`,()=>{unsent.delete(lid);save({logs:{[lid]:null},tiers:{[id]:before}});toast("Undone. That log is gone.")});
+  logging=false;justLogged=lid;justStamp=rideById(id)&&!stampsOf(myId)[id]?id:null;closeSheet();if(done)landMoment(done);else celebrate(t);setTimeout(()=>{justStamp=null},2500);
+  toast(offline||(fast===null&&navigator.onLine===false)?`Saved on your phone · it sends when you have signal`:done?`Stamped · ${done.n} complete ✦`:`Logged · ${TN[t]} · ${itemById(id).name}`,()=>{unsent.delete(lid);save({logs:{[lid]:null},tiers:{[id]:before}});toast("Undone. That log is gone.")});
   if(page===2)go(0);
 }
 function rankOnly(){
@@ -878,8 +893,7 @@ document.addEventListener("click",e=>{
   const fdk=e.target.closest("[data-fdk]");if(fdk){foodKind=fdk.dataset.fdk;renderFood();applySkins();return}
   const flk=e.target.closest("[data-flk]");if(flk){foodLog=flk.dataset.flk;renderFood();applySkins();return}
   const fpk=e.target.closest("[data-fpk]");if(fpk){foodPark=fpk.dataset.fpk;foodManual=true;renderFood();applySkins();return}
-  const spk=e.target.closest("[data-spk]");if(spk){stampPark=spk.dataset.spk;stampLand=null;renderStamps();applySkins();return}
-  const ld=e.target.closest("[data-land]");if(ld){const v=+ld.dataset.land;stampLand=v<0?null:v;renderStamps();applySkins();$("pStamps").scrollTo(0,0);return}
+  const ld=e.target.closest("[data-land]");if(ld){const v=ld.dataset.land;stampLand=v==="-1"?null:v;renderStamps();applySkins();$("pStamps").scrollTo(0,0);return}
   const ta=e.target.closest("[data-ta]");if(ta){triviaAnswer(+ta.dataset.ta);return}
   const tl=e.target.closest("[data-tl]");if(tl){timelineTap(+tl.dataset.tl);return}
   if(e.target.closest("[data-tla]")){timelineCheck();return}
