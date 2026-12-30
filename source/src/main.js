@@ -974,7 +974,7 @@ renderParks();renderAll();
 // SPLASH · the app icon while it loads; it fades away once the family's data is on screen (at least ~2 s, at most 7 s)
 let splashGone=false;
 function hideSplash(){if(splashGone)return;splashGone=true;const el=document.getElementById("splash");if(!el)return;
-  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),1200)},Math.max(0,2000-performance.now()))}
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),1200)},Math.max(0,2600-performance.now()))}
 setTimeout(hideSplash,7000);
 if(!fam){
   hideSplash();
