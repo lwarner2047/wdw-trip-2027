@@ -648,7 +648,7 @@ h2 .sync{font-size:10px}
 .xq .lbl{display:block;margin-bottom:2px}
 .xnav{border:0;border-radius:12px;background:var(--bg);color:var(--ink);font-size:22px;box-shadow:-2px -2px 6px var(--hi),3px 3px 7px var(--lo)}
 /* rides / snacks / restaurants switch: one sunken track, the pick raised */
-.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 0 12px;border-radius:99px;background:var(--well);box-shadow:inset 2px 2px 6px var(--lo),inset -2px -2px 6px var(--hi)}
+.kinds{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;margin:0 0 12px;border-radius:99px;background:var(--well);box-shadow:inset 2px 2px 6px var(--lo),inset -2px -2px 6px var(--hi)}
 .kinds button{border:0;min-height:36px;border-radius:99px;background:none;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);transition:background .15s,box-shadow .15s,color .15s}
 .kinds button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:-2px -2px 6px var(--hi),3px 3px 7px var(--lo)}
 @media (max-width:359px){.kinds button{font-size:10.5px;letter-spacing:.02em}}
