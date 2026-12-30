@@ -1,5 +1,5 @@
 // DISNEY DAILY GAMES · a Disney trivia quiz, a groups puzzle, a mini crossword and a timeline: one of each per day, the same for everyone
-import { GAME_START, TRIVIA, GROUP_LINES, MINIS, TIMELINE } from "./puzzles.js";
+import { GAME_START, TRIVIA, GROUP_LINES, MINIS, TIMELINE, BEST, BEST_FROM } from "./puzzles.js";
 export { GAME_START };
 
 // the puzzles themselves live in puzzles.js: five trivia questions, one groups puzzle and one mini per day
@@ -7,10 +7,13 @@ const GROUPS=GROUP_LINES.map(l=>l.split(";").map(c=>{const [lab,it]=c.split("|")
 export const GAME_DAYS=Math.min(TRIVIA.length,GROUPS.length,MINIS.length,TIMELINE.length);
 export const GAMES=[["t","Trivia"],["g","Groups"],["x","Mini"],["l","Timeline"]];
 
-let A=null; // helpers from the app: $, esc, toast, save, LS, celebrate, onDone
+let A=null; // helpers from the app: $, esc, toast, save, LS, celebrate, onDone, fam(day), over(day)
 let G=null; // the open game: {k, day, i, st}
 let tick=null;
 export function initGames(api){A=api;
+  // Best Guess: the slider moves the number as you drag
+  document.addEventListener("input",e=>{if(e.target.id!=="bgR"||!G||G.k!=="b"||G.st.done)return;const Q=bestFor(G.i);G.st.v=fromT(Q,+e.target.value);
+    const v=A.$("bgV"),l=A.$("bgL");if(v)v.textContent=fmtB(G.st.v);if(l)l.textContent=`Lock in ${fmtB(G.st.v)} ${Q[2]}`;keep()});
   // the mini's clock stops while the app is in the background
   document.addEventListener("visibilitychange",()=>{if(!G||G.k!=="x"||G.st.done)return;
     if(document.hidden){clearInterval(tick);G.st.t=Math.floor((Date.now()-G.t0)/1000);keep()}else startClock()})}
@@ -19,12 +22,14 @@ function msg(m){const e=A.$("gMsg");e.textContent=m;e.classList.add("on");clearT
 function startClock(){clearInterval(tick);G.t0=Date.now()-(G.st.t||0)*1000;tick=setInterval(()=>{G.st.t=Math.floor((Date.now()-G.t0)/1000);const e=A.$("gTime");if(e)e.textContent=fmtT(G.st.t)},1000)}
 
 // micrographic icons for each game
-export const gameIcon=k=>k==="t"?`<svg viewBox="0 0 100 100" aria-hidden="true">${[0,1,2,3].map(i=>`<rect x="14" y="${14+i*19}" width="72" height="14" rx="7" ${i===2?'style="fill:var(--gold)"':'fill="currentColor"'} opacity="${i===2?1:.85}"/>`).join("")}</svg>`
+export const gameIcon=k=>k==="b"?`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="46" width="80" height="8" rx="4" fill="currentColor" opacity=".45"/><rect x="10" y="46" width="52" height="8" rx="4" style="fill:var(--gold)"/>${[18,34,50,66,82].map(x=>`<rect x="${x-1}" y="64" width="2" height="8" fill="currentColor" opacity=".5"/>`).join("")}<circle cx="62" cy="50" r="13" style="fill:var(--gold)"/><circle cx="62" cy="50" r="5" fill="currentColor" opacity=".55"/></svg>`
+  :k==="t"?`<svg viewBox="0 0 100 100" aria-hidden="true">${[0,1,2,3].map(i=>`<rect x="14" y="${14+i*19}" width="72" height="14" rx="7" ${i===2?'style="fill:var(--gold)"':'fill="currentColor"'} opacity="${i===2?1:.85}"/>`).join("")}</svg>`
   :k==="l"?`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="8" y="47" width="84" height="6" rx="3" fill="currentColor" opacity=".55"/>${[0,1,2,3].map(i=>`<circle cx="${18+i*21.3}" cy="50" r="${i===2?11:8}" ${i===2?'style="fill:var(--gold)"':'fill="currentColor"'}/>`).join("")}</svg>`
   :k==="g"?`<svg viewBox="0 0 100 100" aria-hidden="true">${[...Array(16)].map((_,i)=>`<rect x="${10+(i%4)*21}" y="${10+Math.floor(i/4)*21}" width="17" height="17" rx="4" ${i<4?'style="fill:var(--gold)"':'fill="currentColor"'} opacity="${i<4?1:.8}"/>`).join("")}</svg>`
   :`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="14" y="14" width="72" height="72" rx="4"/><line x1="38" y1="14" x2="38" y2="86"/><line x1="62" y1="14" x2="62" y2="86"/><line x1="14" y1="38" x2="86" y2="38"/><line x1="14" y1="62" x2="86" y2="62"/></g><rect x="14" y="14" width="24" height="24" fill="currentColor"/><rect x="62" y="62" width="24" height="24" fill="currentColor"/><rect x="40" y="40" width="20" height="20" rx="2" style="fill:var(--gold)"/></svg>`;
 // a result in a few characters, for the scoreboard
 export function resText(k,r){if(!r)return "";
+  if(k==="b")return "In";
   if(k==="t")return `${r.n}/5`;
   if(k==="l")return r.ok?`${r.n} ${r.n>1?"tries":"try"}`:"Missed";
   if(k==="g")return r.ok?(r.m?`${r.m} miss${r.m>1?"es":""}`:"Perfect"):"Out";
@@ -39,17 +44,17 @@ export function localResult(k,day){const s=load(k,day);return s&&s.done?s.res:nu
 
 export function openGame(k,day,i){
   G={k,day,i,st:load(k,day)};
-  if(!G.st)G.st=k==="t"?{q:0,a:[]}:k==="l"?{o:tlStart(i),lock:[],sel:null,tries:0}:k==="g"?{order:shuffle(GROUPS[i].flatMap(([,w])=>w)),sel:[],solved:[],m:0,tried:[]}:{f:{},dir:"A",cur:null,t:0};
+  if(!G.st)G.st=k==="b"?{v:bestStart(bestFor(i))}:k==="t"?{q:0,a:[]}:k==="l"?{o:tlStart(i),lock:[],sel:null,tries:0}:k==="g"?{order:shuffle(GROUPS[i].flatMap(([,w])=>w)),sel:[],solved:[],m:0,tried:[]}:{f:{},dir:"A",cur:null,t:0};
   const S=A.$("gameSheet");S.hidden=false;S.dataset.k=k;
-  A.$("gLab").textContent=`Puzzle #${i+1} · ${k==="t"?"Five Disney questions":k==="l"?"Oldest at the top":k==="g"?"Four groups of four":"Disney-themed clues"}`;
-  A.$("gT").textContent=k==="t"?"Disney Trivia":k==="l"?"Disney Timeline":k==="g"?"Disney Groups":"Disney Mini";
+  A.$("gLab").textContent=`Puzzle #${i+1} · ${k==="b"?"Closest guess wins":k==="t"?"Five Disney questions":k==="l"?"Oldest at the top":k==="g"?"Four groups of four":"Disney-themed clues"}`;
+  A.$("gT").textContent=k==="b"?"Best Guess":k==="t"?"Disney Trivia":k==="l"?"Disney Timeline":k==="g"?"Disney Groups":"Disney Mini";
   if(k==="t"&&!G.st.done&&G.st.a[G.st.q]!=null){if(G.st.q>=QN-1){G.st.done=1;G.st.res={n:G.st.a.filter((a,q)=>a===right(i,q)).length,ok:1};A.onDone(k,day,G.st.res);keep()}else G.st.q++}
   render();S.querySelector(".sh").focus();
   clearInterval(tick);G.give=false;A.$("gMsg").classList.remove("on");if(k==="x"&&!G.st.done)startClock();
 }
 export function closeGame(){if(!G)return;clearInterval(tick);if(G.k==="x"&&!G.st.done&&G.t0)G.st.t=Math.floor((Date.now()-G.t0)/1000);keep();A.$("gameSheet").hidden=true;G=null}
 export const gameOpen=()=>!!G;
-function finish(res){res.at=Date.now();A.$("gMsg").classList.remove("on");G.st.done=1;G.st.res=res;keep();clearInterval(tick);A.onDone(G.k,G.day,res);if(res.ok&&(G.k!=="t"||res.n>=4))A.celebrate("S")}
+function finish(res){res.at=Date.now();A.$("gMsg").classList.remove("on");G.st.done=1;G.st.res=res;keep();clearInterval(tick);A.onDone(G.k,G.day,res);if(res.ok&&G.k!=="b"&&(G.k!=="t"||res.n>=4))A.celebrate("S")}
 // Groups tiles: shrink a tile's text until its longest word fits on one line
 let fitCv=null;
 function fitTiles(){fitCv=fitCv||document.createElement("canvas").getContext("2d");
@@ -57,7 +62,7 @@ function fitTiles(){fitCv=fitCv||document.createElement("canvas").getContext("2d
     if(!inner)continue;fitCv.font=`${cs.fontWeight} ${f}px ${cs.fontFamily}`;
     const wide=Math.max(...t.textContent.toUpperCase().split(/[\s\-/]+/).map(w=>fitCv.measureText(w).width+w.length*f*.02));
     if(wide>inner)t.style.fontSize=Math.max(7,Math.floor(f*inner/wide*10)/10)+"px"}}
-function render(){const k=G.k,kb=k==="x"&&!G.st.done;A.$("gBody").innerHTML=k==="t"?triviaHTML():k==="l"?timelineHTML():k==="g"?groupsHTML():miniHTML();if(k==="g")fitTiles();A.$("gKeys").innerHTML=kb?keysHTML():"";A.$("gKeys").hidden=!kb}
+function render(){const k=G.k,kb=k==="x"&&!G.st.done;A.$("gBody").innerHTML=k==="b"?bestHTML():k==="t"?triviaHTML():k==="l"?timelineHTML():k==="g"?groupsHTML():miniHTML();if(k==="g")fitTiles();A.$("gKeys").innerHTML=kb?keysHTML():"";A.$("gKeys").hidden=!kb}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // the on-screen keyboard for the mini
@@ -175,3 +180,38 @@ function miniKey(ch){const st=G.st,s=curSlot();let p=s.cells.findIndex(([r,c])=>
   const M=MINIS[G.i],cells=[];M.g.forEach((row,r)=>[...row].forEach((x,c)=>{if(x!=="#")cells.push([r+","+c,x])}));
   if(cells.every(([k])=>st.f[k])){if(cells.every(([k,x])=>st.f[k]===x)){const t=Math.max(1,Math.floor((Date.now()-G.t0)/1000));st.t=t;finish({s:t,ok:1})}else msg("Not quite. Something's off")}
   keep();render()}
+
+// BEST GUESS · a number from the parks; slide to a guess and lock it in. Guesses stay hidden until the
+// whole family is in, or until midnight; then the answer shows and the closest guess wins
+export const bestFor=i=>BEST[i-BEST_FROM]||null;
+// the slider runs 0–1000; big ranges (log) spread out so small numbers are as easy to pick as big ones
+const toT=(Q,v)=>{const [,,,lo,hi,lg]=Q;return Math.round(1000*(lg?Math.log(Math.max(v,lo||1)/(lo||1))/Math.log(hi/(lo||1)):(v-lo)/(hi-lo)))};
+const fromT=(Q,t)=>{const [,,,lo,hi,lg]=Q;let v=lg?(lo||1)*Math.pow(hi/(lo||1),t/1000):lo+(hi-lo)*t/1000;
+  if(lg){const m=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(v,1)))-1));v=Math.round(v/m)*m}else v=Math.round(v);return Math.min(hi,Math.max(lo,v))};
+const bestStart=Q=>Q?fromT(Q,500):0;
+export const fmtB=v=>Number(v).toLocaleString("en-US",{maximumFractionDigits:1});
+// everyone's guesses for a day, the answer once it's out, and the points (4 closest, then 3, 2, 1)
+export function bestScores(Q,fam){const g=fam.filter(p=>p.v!=null).map(p=>({...p,d:Math.abs(p.v-Q[1])})).sort((a,b)=>a.d-b.d);
+  g.forEach((p,j)=>{p.rank=j&&p.d===g[j-1].d?g[j-1].rank:j+1;p.pts=Math.max(1,5-p.rank)});return g}
+function bestHTML(){const Q=bestFor(G.i),E=A.esc,st=G.st,fam=A.fam(G.day),me=fam.find(p=>p.me),mine=me&&me.v!=null?me.v:st.done?st.res.v:null;
+  if(me&&mine!=null)me.v=mine;
+  const allIn=fam.length>0&&fam.every(p=>p.v!=null),open=allIn||A.over(G.day);
+  const q=`<p class="bq">${E(Q[0])}</p>`;
+  const who=`<div class="bwho">${fam.map(p=>`<span class="${p.v!=null?"in":""}">${p.v!=null?"✓ ":""}${E(p.me?"You":p.name)}</span>`).join("")}</div>`;
+  if(open){const sc=bestScores(Q,fam),lo=Q[3],hi=Q[4];
+    const pos=v=>Math.min(100,Math.max(0,toT(Q,v)/10));
+    const line=`<div class="bline" aria-hidden="true"><i class="bt"></i><span class="bans" style="left:${pos(Q[1])}%"><b>${fmtB(Q[1])}</b></span>${bDots(sc.map(p=>({...p,x:pos(p.v)}))).map(p=>`<span class="bdot${p.me?" me":""}" style="left:${p.x}%;top:${27-p.up*22}px">${E((p.me?"You":p.name).slice(0,1))}</span>`).join("")}</div><div class="bscale"><span>${fmtB(lo)}</span><span>${fmtB(hi)}</span></div>`;
+    return q+`<div class="bans2"><span class="lbl">The answer</span><b>${fmtB(Q[1])} <small>${E(Q[2])}</small></b>${Q[6]?`<p>${E(Q[6])}</p>`:""}</div>`+line+
+      (sc.length?`<ol class="brank">${sc.map(p=>`<li class="${p.me?"me":""}"><span class="br">${p.rank===1?"👑":p.rank}</span><b>${E(p.me?"You":p.name)}</b><span class="bg">${fmtB(p.v)} ${E(Q[2])}<small>${p.d?`off by ${fmtB(p.d)}`:"spot on ✦"}</small></span><span class="bp">+${p.pts}</span></li>`).join("")}</ol>`:`<p class="bnote">Nobody guessed this one.</p>`)+
+      (mine==null?`<p class="bnote">You didn't guess this one.</p>`:"")+`<div class="gres"><small>New question tomorrow at midnight</small></div>`}
+  if(mine!=null)return q+`<div class="bans2 wait"><span class="lbl">Your guess</span><b>${fmtB(mine)} <small>${E(Q[2])}</small></b></div>${who}<p class="bnote">The answer shows once everyone has guessed, or at midnight.</p>`;
+  return q+`<div class="bval"><b id="bgV">${fmtB(st.v)}</b><small>${E(Q[2])}</small></div>
+  <input type="range" id="bgR" class="brange" min="0" max="1000" step="1" value="${toT(Q,st.v)}" aria-label="Your guess, in ${E(Q[2])}">
+  <div class="bscale"><span>${fmtB(Q[3])}</span><span>${fmtB(Q[4])}</span></div>
+  <div class="gbtns"><button type="button" class="gb go" data-bg="lock" id="bgL">Lock in ${fmtB(st.v)} ${E(Q[2])}</button></div>
+  <p class="bnote">One guess each, kept secret until everyone's in or midnight. Closest wins.</p>${who}`}
+// dots that would sit on top of each other step up a row
+const bDots=ps=>{const out=[...ps].sort((a,b)=>a.x-b.x);out.forEach((p,j)=>{p.up=0;while(out.slice(0,j).some(q=>q.up===p.up&&p.x-q.x<9))p.up++});return out};
+export function bestLock(){if(!G||G.k!=="b"||G.st.done)return;finish({v:G.st.v,ok:1});render()}
+// a guess from someone else arrives while the sheet is open
+export function refreshGame(){if(G&&G.k==="b")render()}

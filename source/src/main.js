@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
 import { SCHED, PASS, FACTS } from "./plan.js";
-import { GAME_START, GAME_DAYS, GAMES, gameIcon, resText, localResult, initGames, openGame, closeGame, gameOpen, gameKey, groupsTap, groupsAct, miniCell, miniNav, triviaAnswer, timelineTap, timelineCheck } from "./games.js";
+import { GAME_START, GAME_DAYS, GAMES, gameIcon, resText, localResult, bestFor, bestScores, fmtB, bestLock, refreshGame, initGames, openGame, closeGame, gameOpen, gameKey, groupsTap, groupsAct, miniCell, miniNav, triviaAnswer, timelineTap, timelineCheck } from "./games.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, addDoc, getDoc, deleteDoc } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -129,7 +129,10 @@ document.addEventListener("visibilitychange",()=>{
     if(fs&&myId&&myName()&&Date.now()-useSent>60*60e3&&(use.r||use.w))save({});return}
   if(fs&&Date.now()-(+LS.get("seen")||0)>30*60e3)count("r",Object.values(sizes).reduce((a,b)=>a+Math.max(1,b),0))});
 let page=0,park="MK",famPark="ALL",famSel="avg",lbTier=null,recAll=false,lbAll=false,justLogged=null;
-let planDay=null,factI=Math.floor(Math.random()*FACTS.length);
+let planDay=null,factI=0;
+// fun facts come in a shuffled order, new every time the app opens
+const FACT_ORDER=(()=>{const a=FACTS.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+const factNow=()=>FACTS[FACT_ORDER[factI]];
 let openId=null,openLog=null,pickT=null,pickP="a",pickW=[];
 const SKINS=[["blue","Blue","#0c2a55"],["cream","Cream","#ece4d3"],["pink","Pink","#DEB9B1"],["wine","Bella Notte","#4b1a22"]];
 let skin=SKINS.some(x=>x[0]===LS.get("skin"))?LS.get("skin"):"blue";
@@ -224,10 +227,10 @@ function renderNow(){
   const ev=[];return `<h2 class="h"><span>Family right now</span></h2><ul class="feed">${ev.map(e=>{const r=rideById(e.r);return `<li><button type="button" data-r="${esc(r.id)}">${ring(e.t,"sm")}<p><b style="font-weight:600">${esc(nameOf(e.p))}</b> ${e.log?"logged":"ranked"} ${esc(r.name)}<br><small>${esc(TN[e.t])} · ${e.at?esc(ago(e.at)):"earlier"}</small></p></button></li>`}).join("")}</ul>
   <button type="button" class="more" data-go="4">Everything on Family Ranks →</button>`;
 }
-const factHTML=()=>`<button type="button" class="fact soft press" id="fact" aria-label="Fun fact, tap for another"><span class="fs" aria-hidden="true">✦</span><span id="factT" aria-live="polite">${esc(FACTS[factI])}</span></button>`;
+const factHTML=()=>`<button type="button" class="fact soft press" id="fact" aria-label="Fun fact, tap for another"><span class="fs" aria-hidden="true">✦</span><span id="factT" aria-live="polite">${esc(factNow())}</span></button>`;
 function nextFact(){factI=(factI+1)%FACTS.length;const el=$("factT");if(!el)return;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=FACTS[factI];return}
-  el.classList.add("out");setTimeout(()=>{el.textContent=FACTS[factI];el.classList.remove("out")},260)}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=factNow();return}
+  el.classList.add("out");setTimeout(()=>{el.textContent=factNow();el.classList.remove("out")},260)}
 let factT=setInterval(nextFact,15000);
 
 /* header art: one of five paintings, picked at random each time the app opens (never the same twice in a row) */
@@ -287,14 +290,25 @@ let gDay=null,footTaps=[],justStamp=null;
 function gamesHub(){
   const today=dayKey(Date.now()),ti=daysBetween(GAME_START,today);
   if(ti<0)return `<div class="fh"><h1 class="h">Disney games</h1></div><p class="empty">The first puzzles arrive soon.</p>`;
-  const last=Math.min(ti,GAME_DAYS-1),i=gDay===null?last:Math.min(gDay,last),day=keyFrom(GAME_START,i),isToday=i===ti;
+  // the games stay locked until the first day of the trip
+  if(today<TRIP[0]){const n=daysBetween(today,TRIP[0]),md=keyLabel(TRIP[0],{month:"short",day:"numeric"});
+    return `<div class="fh"><h1 class="h" id="gamesH">Disney games</h1><span class="lbl">Opens ${esc(md)}</span></div><span class="h2s">Five Disney games · one set a day, all trip long</span>
+    <div class="glock"><div class="glicons" aria-hidden="true">${[["b"],...GAMES].map(([k])=>gameIcon(k)).join("")}</div><b>Unlocks in ${n} day${n>1?"s":""}</b><p>Best Guess, Trivia, Groups, Mini and Timeline open on ${esc(md)}, the first day of the trip. A new set arrives every midnight.</p></div>`}
+  const first=Math.min(daysBetween(GAME_START,TRIP[0]),GAME_DAYS-1); // past puzzles go back only to the first trip day
+  const last=Math.min(ti,GAME_DAYS-1),i=gDay===null?last:Math.max(first,Math.min(gDay,last)),day=keyFrom(GAME_START,i),isToday=i===ti;
   const me=meDoc(),res=(p,k)=>p&&p.games&&p.games[day]&&p.games[day][k]||null,mine=k=>res(me,k)||localResult(k,day);
-  const fam=named().filter(p=>p.id!==myId&&GAMES.some(([k])=>res(p,k)));
-  return `<div class="fh"><h1 class="h" id="gamesH">Disney games</h1><span class="lbl">#${i+1} · ${esc(keyLabel(day,{month:"short",day:"numeric"}))}</span></div><span class="h2s">${isToday?"Four Disney puzzles · new every midnight":ti>=GAME_DAYS&&i===last?"More puzzles coming soon":"From the archive"}</span>
-  <div class="gcards">${GAMES.map(([k,n])=>{const r=mine(k);return `<button type="button" class="gcard${r?" done":""}" data-game="${k}" data-gi="${i}" data-gday="${day}">${gameIcon(k)}<b>${n}</b><small>${r?esc(resText(k,r))+(r.ok&&(k!=="t"||r.n>=4)?" ✓":""):"Play"}</small></button>`}).join("")}</div>
-  ${fam.length?`<h2 class="h"><span>How the family did</span><span class="lbl">#${i+1}</span></h2><div class="gscore"><div class="gshd"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}</div>${fam.map(p=>`<div><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}</div>`).join("")}</div>`:""}
-  ${last>0?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last+1)].map((_,j)=>`<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`).join("")}</div>`:""}`;
+  const fam=named().filter(p=>p.id!==myId&&(GAMES.some(([k])=>res(p,k))||res(p,"b"))),B=bestFor(i),bOpen=B&&bestOpen(day),bMine=mine("b");
+  const bWho=named().filter(p=>res(p,"b")||(p.id===myId&&bMine)).length;
+  const bCard=B?`<button type="button" class="bcard${bMine?" done":""}" data-game="b" data-gi="${i}" data-gday="${day}">${gameIcon("b")}<span><span class="lbl">Best Guess</span><b>${esc(B[0])}</b><small>${bOpen?(()=>{const w=bestScores(B,bestFam(day)).filter(r=>r.rank===1).map(r=>r.me?"You":r.name);return `Answer ${fmtB(B[1])} ${esc(B[2])}${w.length?` · ${esc(w.join(" & "))} 👑`:""}`})():bMine?`You said ${fmtB(bMine.v)} · ${bWho} of ${named().length} in`:`Slide to guess · ${bWho} of ${named().length} in`}</small></span></button>`:"";
+  const bCell=p=>{const r=res(p,"b");return !B?"":r?(bOpen?fmtB(r.v):"In"):"—"};
+  return `<div class="fh"><h1 class="h" id="gamesH">Disney games</h1><span class="lbl">#${i+1} · ${esc(keyLabel(day,{month:"short",day:"numeric"}))}</span></div><span class="h2s">${isToday?(B?"Five Disney games · new every midnight":"Four Disney puzzles · new every midnight"):ti>=GAME_DAYS&&i===last?"More puzzles coming soon":"From the archive"}</span>
+  ${bCard}<div class="gcards">${GAMES.map(([k,n])=>{const r=mine(k);return `<button type="button" class="gcard${r?" done":""}" data-game="${k}" data-gi="${i}" data-gday="${day}">${gameIcon(k)}<b>${n}</b><small>${r?esc(resText(k,r))+(r.ok&&(k!=="t"||r.n>=4)?" ✓":""):"Play"}</small></button>`}).join("")}</div>
+  ${fam.length?`<h2 class="h"><span>How the family did</span><span class="lbl">#${i+1}</span></h2><div class="gscore"><div class="gshd${B?" g5":""}"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}${B?"<span>Guess</span>":""}</div>${fam.map(p=>`<div${B?' class="g5"':""}><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}${B?`<span>${esc(bCell(p))}</span>`:""}</div>`).join("")}</div>`:""}
+  ${last>first?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last-first+1)].map((_,n)=>{const j=first+n;return `<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`}).join("")}</div>`:""}`;
 }
+// BEST GUESS · everyone's guess for a day (yours from this phone too); revealed once all are in, or after that day
+function bestFam(day){return named().map(p=>{let r=p.games&&p.games[day]&&p.games[day].b||null;if(!r&&p.id===myId)r=localResult("b",day);return {id:p.id,name:nameOf(p),me:p.id===myId,v:r?r.v:null}})}
+function bestOpen(day){const f=bestFam(day);return dayKey(Date.now())>day||(f.length>0&&f.every(p=>p.v!=null))}
 function renderGames(){$("pGames").innerHTML=topRow("GAMES")+gamesHub()+tripBoard()+`<div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>GAMES</span></div>`}
 
 // one row of a log list: your log, or a ranking with no log
@@ -397,14 +411,16 @@ async function backup(){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast("Backup downloaded ✦")}
 
 // TRIP LEADERBOARD · points from every puzzle of the trip days, played by the end of the trip
-const LB_KEY=[["Trivia","1 per right answer"],["Groups","4, minus 1 per mistake"],["Mini","3 for solving, +1 for the fastest"],["Timeline","3, 2 or 1 by how many tries"]];
+const LB_KEY=[["Best Guess","4 for the closest, then 3, 2, 1"],["Trivia","1 per right answer"],["Groups","4, minus 1 per mistake"],["Mini","3 for solving, +1 for the fastest"],["Timeline","3, 2 or 1 by how many tries"]];
 function boardRows(){const today=dayKey(Date.now()),end=TRIP[TRIP.length-1];
   const get=(p,day,k)=>{let r=p.games&&p.games[day]&&p.games[day][k]||null;if(!r&&p.id===myId)r=localResult(k,day);return r&&r.at&&dayKey(r.at)>end?null:r};
   const rows=named().map(p=>({p,d:TRIP.map(()=>0)}));
   TRIP.forEach((day,di)=>{if(day>today)return;
     const xs=rows.map(r=>{const x=get(r.p,day,"x");return x&&x.ok?x.s:Infinity}),best=Math.min(...xs);
+    const bi=daysBetween(GAME_START,day),B=bestFor(bi),bp={};
+    if(B&&bestOpen(day))for(const r of bestScores(B,rows.map(({p})=>{const x=get(p,day,"b");return {id:p.id,v:x?x.v:null}})))bp[r.id]=r.pts;
     rows.forEach((row,ri)=>{const t=get(row.p,day,"t"),g=get(row.p,day,"g"),l=get(row.p,day,"l");let n=0;
-      if(t)n+=t.n||0;if(g&&g.ok)n+=Math.max(1,4-(g.m||0));if(xs[ri]<Infinity)n+=3+(xs[ri]===best?1:0);if(l&&l.ok)n+=Math.max(1,4-(l.n||1));row.d[di]=n})});
+      if(t)n+=t.n||0;if(g&&g.ok)n+=Math.max(1,4-(g.m||0));if(bp[row.p.id])n+=bp[row.p.id];if(xs[ri]<Infinity)n+=3+(xs[ri]===best?1:0);if(l&&l.ok)n+=Math.max(1,4-(l.n||1));row.d[di]=n})});
   rows.forEach(r=>r.tot=r.d.reduce((a,b)=>a+b,0));
   rows.sort((a,b)=>b.tot-a.tot||nameOf(a.p).localeCompare(nameOf(b.p)));
   rows.forEach((r,j)=>r.rank=j&&r.tot===rows[j-1].tot?rows[j-1].rank:j+1);
@@ -878,6 +894,7 @@ document.addEventListener("click",e=>{
   const ta=e.target.closest("[data-ta]");if(ta){triviaAnswer(+ta.dataset.ta);return}
   const tl=e.target.closest("[data-tl]");if(tl){timelineTap(+tl.dataset.tl);return}
   if(e.target.closest("[data-tla]")){timelineCheck();return}
+  if(e.target.closest("[data-bg]")){bestLock();return}
   const gw=e.target.closest("[data-gw]");if(gw){groupsTap(gw.dataset.gw);return}
   const ga=e.target.closest("[data-ga]");if(ga){groupsAct(ga.dataset.ga);return}
   const xc=e.target.closest("[data-xc]");if(xc){miniCell(xc.dataset.xc);return}
@@ -908,7 +925,7 @@ $("pkClose").addEventListener("click",closePark);
 $("plClose").addEventListener("click",closePlan);
 $("gameSheet").addEventListener("click",e=>{if(e.target===$("gameSheet"))closeGame()});
 $("gClose").addEventListener("click",closeGame);
-initGames({$,esc,toast,LS,celebrate,onDone(k,day,res){if(ready())save({games:{[day]:{[k]:res}}});renderGames();applySkins()}});
+initGames({$,esc,toast,LS,celebrate,fam:bestFam,over:day=>dayKey(Date.now())>day,onDone(k,day,res){if(ready())save({games:{[day]:{[k]:res}}});renderGames();applySkins()}});
 $("nameSheet").addEventListener("click",e=>{if(e.target===$("nameSheet"))$("nameSheet").hidden=true});
 document.addEventListener("keydown",e=>{
   if(gameOpen()){if(e.key==="Escape"){closeGame();return}if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -982,7 +999,7 @@ if(!fam){
           if(!myId||!meDoc())openJoin();
         }
         clearTimeout(offT);if(loaded){if(off)offT=setTimeout(()=>note("No signal right now. You can still log rides; they'll sync when you're back online."),5000);else note("")}
-        renderAll();if(loaded)hideSplash();
+        renderAll();refreshGame();if(loaded)hideSplash();
       },e=>{clearTimeout(tm);hideSplash();note(e&&e.code==="permission-denied"?"This link isn't working. Ask for the family link again.":"Couldn't load the family's rankings. Reopen the page to try again.")});
       onSnapshot(collection(fs,"families",fam,"photos"),s=>{
         tally("photos",s);raw.photos=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
