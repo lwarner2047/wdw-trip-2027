@@ -9,7 +9,7 @@ export const SCHED={
     ["07:00","Flight to Orlando","7:00–9:45 AM"],
     ["10:30","Arrive at the resort · check bags"],
     ["11:00","Bus to Disney Springs"],
-    ["11:30","Shop & meet up"],
+    ["11:30","Shop · meet Kassidy & Marc"],
     ["12:00","Earl of Sandwich","Quick service"],
     ["12:30","Goofy's Candy Co."],
     ["13:00","World of Disney"],
