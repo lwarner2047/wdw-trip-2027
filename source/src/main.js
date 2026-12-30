@@ -176,7 +176,7 @@ function famAverage(){
 }
 
 // colours: This trip + Log take the chosen colour, Family takes the other one
-const pages=()=>[$("pTrip"),$("pFood"),$("pLog"),$("pStamps"),$("pFam")];
+const pages=()=>[$("pTrip"),$("pStamps"),$("pLog"),$("pGames"),$("pFam")];
 function applySkins(){
   for(const el of pages())el.dataset.skin=skin;
   syncRoot();syncHero();
@@ -185,12 +185,12 @@ function applySkins(){
 function syncRoot(){const k=pages()[page].dataset.skin||skin;document.documentElement.dataset.skin=k;$("themeColor").setAttribute("content",(SKINS.find(x=>x[0]===k)||SKINS[0])[2])}
 const topRow=t=>`<div class="topr"><div class="brand">✦ WDW TRIP '27 <span>· ${t}</span></div><div data-ctl></div></div>`;
 
-// MY RANK · the trip plan: what's on now and next, and each day in full
+// HOME · the trip plan: what's on now and next, and each day in full
 const PLAN_DAYS=Object.keys(SCHED);
 const autoDay=()=>{const t=dayKey(Date.now());return PLAN_DAYS.includes(t)?t:PLAN_DAYS[0]};
 const curIdx=(items,isToday)=>{let c=-1;if(isToday){const n=etMin(Date.now());items.forEach((x,i)=>{if(hm(x[0])<=n)c=i})}return c};
 const tmTxt=t=>t12(t).replace(/<\/?small>/g," ").trim();
-// the small card on My Rank: where the plan is right now; tap it for the whole day
+// the small card on Home: where the plan is right now; tap it for the whole day
 function renderPlan(){
   const today=dayKey(Date.now());
   if(today>PLAN_DAYS[PLAN_DAYS.length-1])return `<div id="plan"></div>`;
@@ -217,7 +217,7 @@ function renderPlanSheet(){
 }
 function openPlan(){planDay=null;renderPlanSheet();$("planSheet").hidden=false;$("planSheet").querySelector(".sh").focus();const L=$("plList"),n=$("plNow");L.scrollTop=n?Math.max(0,n.offsetTop-L.offsetTop-80):0}
 function closePlan(){$("planSheet").hidden=true}
-// MY RANK · the latest from everyone else, or the awards once they open
+// HOME · the latest from everyone else, or the awards once they open
 function renderNow(){
   if(Date.now()>=UNLOCK)return `<button type="button" class="awnow" data-go="4"><span class="lbl">Trip awards</span><b>The results are in ✦</b><small>See who won on Family Ranks →</small></button>`;
   return "";
@@ -277,25 +277,25 @@ function routeHTML(today,ti){
     s+=now?`<circle cx="${x}" cy="31" r="8" ${GF}/>`:done?`<circle cx="${x}" cy="31" r="5" ${INK}/>`:`<circle cx="${x}" cy="31" r="5" style="fill:var(--bg)" stroke="currentColor" stroke-width="2"/>`;
     s+=T(x,54,pk.join("·"),'font-size="'+(pk.length>1?7.5:9)+'" fill="currentColor" opacity=".65"')});
   let L;
-  if(ti>=0){const pk=dayParks(today);L=["Today",esc(pk.length>1?pk.map(p=>PSHORT[p]).join(" + "):pk.length?PN[pk[0]]:"Rest day"),"Tap for today's plan"]}
+  if(ti>=0){const pk=dayParks(today);L=[`Day ${ti+1} / ${TRIP.length}`,esc(pk.length>1?pk.map(p=>PSHORT[p]).join(" + "):pk.length?PN[pk[0]]:"Rest day"),"Tap for today's plan"]}
   else if(today<TRIP[0]){const n=daysBetween(today,TRIP[0]);L=["The route",`${TRIP.length} days · 4 parks`,`Starts in ${n} day${n>1?"s":""}`]}
   else L=["Trip done ✦",`${TRIP.length} days · 4 parks`,"Jan 4–8"];
   return `<button type="button" class="mg mgroute" data-plan aria-label="The trip route. Open the plan">${`<svg viewBox="0 0 150 60" aria-hidden="true">${s}</svg>`}${mgT(L)}</button>`;
 }
-// MY RANK · the daily games, and how the family did (the points leaderboard is on Family)
-let gDay=null,gOpen=false,footTaps=[],justStamp=null;
+// GAMES · the daily puzzles, how the family did, and the points leaderboard
+let gDay=null,footTaps=[],justStamp=null;
 function gamesHub(){
   const today=dayKey(Date.now()),ti=daysBetween(GAME_START,today);
-  if(ti<0)return "";
+  if(ti<0)return `<div class="fh"><h1 class="h">Disney games</h1></div><p class="empty">The first puzzles arrive soon.</p>`;
   const last=Math.min(ti,GAME_DAYS-1),i=gDay===null?last:Math.min(gDay,last),day=keyFrom(GAME_START,i),isToday=i===ti;
   const me=meDoc(),res=(p,k)=>p&&p.games&&p.games[day]&&p.games[day][k]||null,mine=k=>res(me,k)||localResult(k,day);
   const fam=named().filter(p=>p.id!==myId&&GAMES.some(([k])=>res(p,k)));
-  const more=fam.length||last>0,open=gOpen&&more;
-  return `<div class="gmini" id="gamesH"><div class="gmh"><span class="lbl">Disney games · #${i+1}${isToday?"":" · "+esc(keyLabel(day,{month:"short",day:"numeric"}))}</span>${more?`<button type="button" class="gmore" data-gmore aria-expanded="${open}">${open?"Hide ▴":"Past & family ▾"}</button>`:""}</div>
-  <div class="gcards gsm">${GAMES.map(([k,n])=>{const r=mine(k);return `<button type="button" class="gcard${r?" done":""}" data-game="${k}" data-gi="${i}" data-gday="${day}">${gameIcon(k)}<b>${n}</b><small>${r?esc(resText(k,r))+(r.ok&&(k!=="t"||r.n>=4)?" ✓":""):"Play"}</small></button>`}).join("")}</div>
-  ${open?`${fam.length?`<div class="gscore"><div class="gshd"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}</div>${fam.map(p=>`<div><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}</div>`).join("")}</div>`:""}
-  ${last>0?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last+1)].map((_,j)=>`<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`).join("")}</div>`:""}`:""}</div>`;
+  return `<div class="fh"><h1 class="h" id="gamesH">Disney games</h1><span class="lbl">#${i+1} · ${esc(keyLabel(day,{month:"short",day:"numeric"}))}</span></div><span class="h2s">${isToday?"Four Disney puzzles · new every midnight":ti>=GAME_DAYS&&i===last?"More puzzles coming soon":"From the archive"}</span>
+  <div class="gcards">${GAMES.map(([k,n])=>{const r=mine(k);return `<button type="button" class="gcard${r?" done":""}" data-game="${k}" data-gi="${i}" data-gday="${day}">${gameIcon(k)}<b>${n}</b><small>${r?esc(resText(k,r))+(r.ok&&(k!=="t"||r.n>=4)?" ✓":""):"Play"}</small></button>`}).join("")}</div>
+  ${fam.length?`<h2 class="h"><span>How the family did</span><span class="lbl">#${i+1}</span></h2><div class="gscore"><div class="gshd"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}</div>${fam.map(p=>`<div><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}</div>`).join("")}</div>`:""}
+  ${last>0?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last+1)].map((_,j)=>`<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`).join("")}</div>`:""}`;
 }
+function renderGames(){$("pGames").innerHTML=topRow("GAMES")+gamesHub()+tripBoard()+`<div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>GAMES</span></div>`}
 
 // one row of a log list: your log, or a ranking with no log
 function recRow(e,fa){const r=itemById(e.r),f=fa[e.r];
@@ -303,35 +303,6 @@ function recRow(e,fa){const r=itemById(e.r),f=fa[e.r];
   return `<li class="${e.log&&e.id===justLogged?"new":""}"><button type="button" data-r="${esc(r.id)}"${e.log?` data-log="${esc(e.id)}"`:""}>${ring(e.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack · ":kindOf(r)==="dine"?"Meal · ":""}${meta}</small>${e.n?`<span class="nt">“${esc(e.n)}”</span>`:""}</span><span class="fa">${f?ring(f.t,"xs")+`<b>${fmt1(f.avg)}</b>`:`<small>—</small>`}</span></button></li>`}
 
 // FOOD · every snack and meal you've logged, and the family's favourites
-let foodKind="all",foodLog="snack",foodPark=null,foodManual=false;
-function renderFood(){
-  const logs=myLogs(),mt=myTiers(),fa=famAverage(),isFood=id=>{const k=kindOf(itemById(id));return k==="snack"||k==="dine"};
-  const want=id=>foodKind==="all"?isFood(id):kindOf(itemById(id))===foodKind;
-  const fl=logs.filter(e=>want(e.r)),logged=new Set(fl.map(e=>e.r));
-  const rows=fl.map(e=>({...e,log:1})).concat(Object.entries(mt).filter(([id,v])=>tierOf(v)&&itemById(id)&&want(id)&&!logged.has(id)).map(([id,v])=>{const at=+v.at||0;return{r:id,t:v.t,at,k:dayKey(at)}}))
-    .sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.at-a.at);
-  const all=logs.filter(e=>isFood(e.r)),nS=new Set(all.filter(e=>kindOf(itemById(e.r))==="snack").map(e=>e.r)).size,nD=new Set(all.filter(e=>kindOf(itemById(e.r))==="dine").map(e=>e.r)).size;
-  const favs=Object.entries(fa).filter(([id])=>want(id)).sort((a,b)=>b[1].avg-a[1].avg||b[1].n-a[1].n).slice(0,5);
-  if(!foodManual)foodPark=parkNow()||foodPark||"MK";
-  const cnt={};for(const e of logs)cnt[e.r]=(cnt[e.r]||0)+1;
-  const fk=KW[foodLog],pick=ofKind(foodLog).filter(r=>r.park===foodPark).sort((a,b)=>a.name.localeCompare(b.name));
-  const keep=$("fAddName"),kv=keep?keep.value:"",kf=keep&&document.activeElement===keep;
-  const picker=`<h2 class="h"><span>Log food</span><span class="lbl">${esc(PN[foodPark])}</span></h2>
-  <div class="kinds" role="group" aria-label="What to log">${[["snack","Snacks"],["dine","Restaurants"]].map(([k,n])=>`<button type="button" data-flk="${k}" aria-pressed="${foodLog===k}">${n}</button>`).join("")}</div>
-  <div class="spk fpk" role="group" aria-label="Park">${PARKS.map(([p])=>{const all=ofKind(foodLog).filter(r=>r.park===p),d=all.filter(r=>tierOf(mt[r.id])).length;return `<button type="button" data-fpk="${p}" aria-pressed="${foodPark===p}" style="--pc:${pc(p)}"><span class="pd"></span>${SHORT[p]}<small>${d}/${all.length}</small></button>`}).join("")}</div>
-  <ul class="rl">${pick.map(r=>{const t=tierOf(mt[r.id]);return `<li><button type="button" data-r="${esc(r.id)}" aria-label="${esc(r.name)}${t?", "+esc(TN[t]):", not ranked"}"><span>${esc(r.name)}</span><span class="x">${cnt[r.id]?"×"+cnt[r.id]:""}</span>${ring(t,"sm")}</button></li>`}).join("")}</ul>
-  <form class="fadd" id="fAdd"><input id="fAddName" maxlength="80" placeholder="Missing a ${fk.one}? Type it here" aria-label="${esc(fk.add)}"><button class="btn2" type="submit">Add</button></form>`;
-  $("pFood").innerHTML=topRow("FOOD")+`<div class="fh"><h1 class="h">Food &amp; snacks</h1><span class="lbl">${nS+nD} tried</span></div>
-  <p class="fsub">${nS} snack${nS===1?"":"s"} · ${nD} restaurant${nD===1?"":"s"}</p>
-  ${picker}
-  <h2 class="h"><span>Your food log</span><span class="lbl">${rows.length}</span></h2>
-  <div class="kinds fshow" role="group" aria-label="Show">${[["all","All"],["snack","Snacks"],["dine","Restaurants"]].map(([k,n])=>`<button type="button" data-fdk="${k}" aria-pressed="${foodKind===k}">${n}</button>`).join("")}</div><div class="colhead"><span>YOUR TIER · ${foodKind==="dine"?"PLACE":"FOOD"}</span><span>FAMILY AVG</span></div>
-  ${rows.length?`<ul class="rec">${rows.map(e=>recRow(e,fa)).join("")}</ul>`:`<p class="empty">Nothing yet. Pick a ${foodKind==="dine"?"restaurant":"snack"} above and it shows up here.</p>`}
-  ${favs.length?`<h2 class="h"><span>Family favourites</span><span class="lbl">Top ${favs.length}</span></h2><span class="h2s">Highest family average</span>
-  <ul class="rec">${favs.map(([id,f])=>{const r=itemById(id);return `<li><button type="button" data-r="${esc(id)}">${ring(f.t)}<span class="nm"><b>${esc(r.name)}</b><small><span class="pd" style="--pc:${pc(r.park)}"></span> ${kindOf(r)==="snack"?"Snack":"Meal"} · ${{MK:"MK",EP:"EPCOT",HS:"Studios",AK:"Animal Kingdom"}[r.park]} · ${f.n} rating${f.n>1?"s":""}</small></span><span class="fa"><b>${fmt1(f.avg)}</b></span></button></li>`}).join("")}</ul>`:""}
-  <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>FOOD</span></div>`;
-  const ni=$("fAddName");if(ni&&kv){ni.value=kv;if(kf)ni.focus()}
-}
 
 // STAMPS · a stamp for every attraction, postmarked once you've logged it. One page per park, one sheet per land
 let stampLand=null,justLand=null,holdRide=null; // stampLand: "MK:3" while a land page is open; justLand: the land that just got its stamp; holdRide: its last ride, kept unstamped until the moment shows it
@@ -357,7 +328,7 @@ function landState(l,got){const n=l.ids.filter(id=>got[id]).length,full=n>0&&n==
 const tripSpan=()=>`${keyLabel(TRIP[0],{month:"short",day:"numeric"})} – ${keyLabel(TRIP[TRIP.length-1],{day:"numeric"})}, ${TRIP[0].slice(0,4)}`;
 function renderStamps(){
   const got=stampsOf(myId),me=personById(myId);if(holdRide)delete got[holdRide];const md=at=>keyLabel(dayKey(at),{month:"short",day:"numeric"});
-  const head=`<div class="topr"><div class="brand">✦ WDW TRIP '27 <span>· COLLECTIONS</span></div><span class="anm">${esc(me?me.name:"")}</span></div>`;
+  const head=`<div class="topr"><div class="brand">✦ WDW TRIP '27 <span>· STAMPS</span></div><span class="anm">${esc(me?me.name:"")}</span></div>`;
   const parks=PARKS.map(([p])=>({p,ls:landsFor(p)}));
   if(stampLand){const [p,j]=stampLand.split(":"),l=(landsFor(p)||[])[+j];
     if(l){const st=landState(l,got);
@@ -367,7 +338,7 @@ function renderStamps(){
       <div class="lprog"><div class="lbar"><i style="width:${(st.n/l.ids.length*100).toFixed(1)}%"></i></div><span>${st.n} / ${l.ids.length} rides</span></div>
       <ul class="achk">${l.ids.map(id=>{const r=rideById(id);if(!r)return "";const at=got[id];return `<li><button type="button" class="${at?"on":""}" data-r="${esc(id)}"><span class="bx" aria-hidden="true"></span><b>${esc(r.name)}</b><small>${at?esc(md(at)):"Not yet"}</small></button></li>`}).join("")}</ul>
       <div class="lbadge${st.full?" on":""}"><span class="hex"><svg viewBox="0 0 40 40" aria-hidden="true">${GLYPH[l.g]||GLYPH.star}</svg></span><small>LAND BADGE</small><b>${esc(l.badge)}</b><p>${st.full?`Earned ${keyLabel(dayKey(st.last),{weekday:"short",month:"short",day:"numeric"})}`:`Ride all ${l.ids.length} to earn the stamp`}</p></div>
-      <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;return}
+      <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>STAMPS</span></div>`;return}
     stampLand=null}
   const flat=parks.flatMap(({p,ls})=>ls.map(l=>({p,l,...landState(l,got)})));
   const nl=flat.filter(x=>x.full).length,rg=flat.reduce((a,x)=>a+x.n,0),rt=flat.reduce((a,x)=>a+x.l.ids.length,0);
@@ -378,7 +349,7 @@ function renderStamps(){
   <div class="aticks" aria-hidden="true">${flat.map(x=>`<i${x.full?` class="on" style="--i:${SINK[x.p]}"`:""}></i>`).join("")}</div>
   <div class="atl2"><span>${nl} of ${flat.length} lands stamped</span><span>${rg} / ${rt} rides</span></div>
   ${parks.map(({p,ls})=>`<section class="asec"><div class="aph"><b>${esc(PN[p].toUpperCase())}</b><span class="orn">✦</span><span>Est. ${EST[p]} · ${ls.filter(l=>landState(l,got).full).length} of ${ls.length} stamps</span></div><div class="ag">${ls.map((l,j)=>cell(p,l,j)).join("")}</div></section>`).join("")}
-  <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>COLLECTIONS</span></div>`;
+  <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>STAMPS</span></div>`;
 }
 // the moment a land is finished: a hand stamp comes down and the land's stamp inks in
 function landMoment(d){const l=(landsFor(d.p)||[])[d.i];if(!l)return;
@@ -387,7 +358,7 @@ function landMoment(d){const l=(landsFor(d.p)||[])[d.i];if(!l)return;
   <div class="lmt"><small>LAND COMPLETE · ${l.ids.length} OF ${l.ids.length} RIDES</small><h2>${esc(l.n)}</h2><p>${esc(l.tag)}</p><span class="lmb">✦ ${esc(l.badge)} badge</span></div>
   <button type="button" class="lmgo">Put it in my album</button>`;
   document.body.appendChild(el);
-  const close=to=>{el.remove();document.removeEventListener("keydown",esc_);holdRide=null;if(!to){renderStamps();applySkins()}if(to){justLand=k;stampLand=null;go(3);renderStamps();applySkins();
+  const close=to=>{el.remove();document.removeEventListener("keydown",esc_);holdRide=null;if(!to){renderStamps();applySkins()}if(to){justLand=k;stampLand=null;go(1);renderStamps();applySkins();
     requestAnimationFrame(()=>{const c=$("pStamps").querySelector(`[data-land="${k}"]`);if(c)c.scrollIntoView({block:"center"})});setTimeout(()=>{justLand=null},2600)}};
   const esc_=e=>{if(e.key==="Escape")close(false)};document.addEventListener("keydown",esc_);
   el.addEventListener("click",e=>{if(e.target.closest(".lmgo"))close(true);else if(e.target===el)close(false)});
@@ -463,7 +434,7 @@ function renderTrip(){
   else{dayL="Trip";dayV="Done ✦"}
   const nToday=logs.filter(e=>e.k===today&&kindOf(itemById(e.r))==="ride").length;
   const dc={};for(const id in mt){const t=tierOf(mt[id]);if(t&&rideById(id))dc[t]=(dc[t]||0)+1}
-  // recently logged: your ride logs, plus rides you ranked without logging (food lives on the Food tab)
+  // recently logged: your ride logs, plus rides you ranked without logging
   const isRide=id=>kindOf(itemById(id))==="ride",rideLogs=logs.filter(e=>isRide(e.r)),logged=new Set(rideLogs.map(e=>e.r));
   const items=rideLogs.map(e=>({...e,log:1})).concat(Object.entries(mt).filter(([id,v])=>tierOf(v)&&itemById(id)&&isRide(id)&&!logged.has(id)).map(([id,v])=>{const at=+v.at||0;return{r:id,t:v.t,at,k:dayKey(at)}}))
     .sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:(a.log&&b.log?(PERI[b.p]-PERI[a.p]):0)||b.at-a.at);
@@ -472,10 +443,11 @@ function renderTrip(){
   const ws=others(),wc={};for(const p of ws)wc[p.id]=0;for(const e of logs)for(const id of e.w)if(id in wc)wc[id]++;
   const maxW=Math.max(1,...Object.values(wc));
   const name=myName();
-  $("pTrip").innerHTML=topRow("MY RANK")+heroHTML(today,ti,name)+factHTML()+gamesHub()+`
+  $("pTrip").innerHTML=topRow("HOME")+heroHTML(today,ti,name)+factHTML()+
+  `  <div class="specs"><div><span class="lbl">Date</span><b>${ti>=0?esc(keyLabel(today,{weekday:"short"}))+" · ":""}${esc(keyLabel(today,{month:"short",day:"numeric"}))}</b></div><div><span class="lbl">${dayL}</span><b>${dayV}</b></div><div><span class="lbl">Today</span><b>${nToday} ride${nToday===1?"":"s"}</b></div></div>
   ${routeHTML(today,ti)}
   ${renderPlan()}
-  <div class="big"><b>${ranked}<small>/ ${rides().length}</small></b><p>attractions ranked<span>${tripLogs.length} ride${tripLogs.length===1?"":"s"} logged this trip${ti>=0?` · ${nToday} today`:""}${tripSn?` · ${tripSn} snack${tripSn===1?"":"s"}`:""}${tripMe?` · ${tripMe} meal${tripMe===1?"":"s"}`:""}</span></p></div>
+  <div class="big"><b>${ranked}<small>/ ${rides().length}</small></b><p>attractions ranked<span>${tripLogs.length} ride${tripLogs.length===1?"":"s"} logged this trip</span></p></div>
   <div class="tsum">${TIERS.map(([k,n])=>`<div title="${esc(n)}">${ring(k,"sm")}<b>${dc[k]||0}</b></div>`).join("")}</div>
   ${renderNow()}
   ${TRIP.includes(today)?(()=>{const ph=photoOf(myId,today);return `<h2 class="h"><span>Photo of the day</span><span class="lbl">${esc(dayShort(today))}</span></h2><span class="h2s">Your one favourite from today</span>
@@ -536,8 +508,8 @@ function famEvents(){
   const ev=[];
   for(const p of named()){
     const L=logsOf(p),lr=new Set(L.map(e=>e.r));
-    for(const e of L)ev.push({p,r:e.r,t:e.t,at:e.at,per:e.p,log:1});
-    const t=tiersOf(p);for(const id in t){const k=tierOf(t[id]);if(k&&!lr.has(id)&&itemById(id))ev.push({p,r:id,t:k,at:+t[id].at||0})}
+    for(const e of L)if(rideById(e.r))ev.push({p,r:e.r,t:e.t,at:e.at,per:e.p,log:1});
+    const t=tiersOf(p);for(const id in t){const k=tierOf(t[id]);if(k&&!lr.has(id)&&rideById(id))ev.push({p,r:id,t:k,at:+t[id].at||0})}
   }
   return ev.sort((a,b)=>b.at-a.at).slice(0,8);
 }
@@ -606,13 +578,11 @@ function renderFam(){
   ${photos.length||TRIP.includes(dayKey(Date.now()))?`<h2 class="h"><span>Trip album</span><span class="lbl">${photos.length} photo${photos.length===1?"":"s"}</span></h2><span class="h2s">Everyone's favourite from each day</span>
   ${album()}`:""}
   <h2 class="h"><span>Leaderboard</span><span class="lbl">${esc(pl)}</span></h2>
-  <div class="kinds" role="group" aria-label="What to rank">${KINDS.map(([k,n])=>`<button type="button" data-fk="${k}" aria-pressed="${famKind===k}">${n}</button>`).join("")}</div>
   <span class="h2s">${dn} rating${dn===1?"":"s"} · tap a tier to filter</span>
   ${rows.length>=3?podiumHTML(rows):""}
   ${rows.length?`<ul class="dsl">${TIERS.map(([k,nm])=>{const c=dc[k]||0,rr=rows.some(o=>tierFor(o.avg)===k);return `<li><button type="button" data-jt="${k}" aria-pressed="${lbTier===k}"${rr?"":" disabled"} aria-label="${esc(nm)}: ${c} ratings">${ring(k,"xs")}<span class="bar"><i style="width:${c/dmax*100}%;background:var(--${k})"></i></span><b>${c} · ${dn?Math.round(c/dn*100):0}%</b></button></li>`}).join("")}</ul>
   <ol class="lb">${lshown.map(o=>`<li><button type="button" data-r="${esc(o.r.id)}"><span class="rk">${pad(o.rk)}</span><span><b>${esc(o.r.name)}</b><small><span class="pd" style="--pc:${pc(o.r.park)}"></span>${o.r.park}${who?" · "+esc(TN[tierFor(o.avg)]):` · ${o.n} rating${o.n===1?"":"s"}`}</small></span><span class="sc">${who?ring(tierFor(o.avg),"sm"):`<b>${fmt1(o.avg)}</b><span class="dist">${TIERS.map(([k])=>o.c[k]?`<i style="flex:${o.c[k]};background:var(--${k})"></i>`:"").join("")}</span>`}</span></button></li>`).join("")}</ol>
   ${lr.length>10?`<button type="button" class="more" data-more="lb">${lbAll?"Show fewer ▴":`Show all ${lr.length} ▾`}</button>`:""}`:`<p class="empty">Nothing ranked here yet.</p>`}`}
-  ${tripBoard()}
   <h2 class="h"><span>Trip awards</span><span class="lbl">${open?"Final":"Jan 9"}</span></h2><span class="h2s">${open?"Final results from the trip.":"Locked until Saturday, Jan 9 at 12:00 am."}</span>
   <div class="aws">${AWARDS.map(([k,t],i)=>{const a=A[k];return `<div class="aw${a?" won":""}"><span class="circ">${a?"✦":pad(i+1)}</span><b>${t}</b>${open?(a?`<span>${esc(a.who)}</span><small>${esc(a.st)}</small>`:`<small>Not enough rankings</small>`):""}</div>`}).join("")}</div>
   <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>FAMILY RANKS</span></div>`;
@@ -664,7 +634,7 @@ function openPark(k){openParkK=k;renderPark();$("parkSheet").hidden=false;const 
 function closePark(){openParkK=null;$("parkSheet").hidden=true}
 function album(){
   const days=[...new Set(photos.map(x=>x.day))].sort().reverse();
-  if(!days.length)return `<p class="empty">No photos yet. Pick yours on My Rank.</p>`;
+  if(!days.length)return `<p class="empty">No photos yet. Pick yours on Home.</p>`;
   const order=named().map(p=>p.id);
   return days.map(k=>{const ps=photos.filter(x=>x.day===k).sort((a,b)=>order.indexOf(a.by)-order.indexOf(b.by));
     return `<div class="alb"><p class="lbl">${esc(dayWord(k)==="Today"?"Today · "+keyLabel(k,{month:"short",day:"numeric"}):dayShort(k))}</p><div class="ag">${ps.map(x=>{const p=personById(x.by);return `<button type="button" data-pv="${esc(x.id)}"><img src="${x.thumb}" alt="${esc(nameOf(p))}'s photo" loading="lazy"><b>${x.by===myId?"You":esc(nameOf(p))}</b>${x.cap?`<small>${esc(x.cap)}</small>`:""}</button>`}).join("")}</div></div>`}).join("");
@@ -703,7 +673,7 @@ function drawChart(){
 }
 
 function renderAll(){
-  applySkins();renderTrip();renderFood();renderList();renderStamps();renderFam();renderPark();applySkins();
+  applySkins();renderTrip();renderGames();renderList();renderStamps();renderFam();renderPark();applySkins();
   requestAnimationFrame(drawChart);
 }
 
@@ -867,7 +837,7 @@ vpFix();addEventListener("resize",vpFix);
 // pager
 const pager=$("pager");
 function go(i,instant){pager.scrollTo({left:i*pager.clientWidth,behavior:instant?"auto":"smooth"})}
-const HASH=["trip","food","log","stamps","family"];
+const HASH=["home","stamps","log","games","family"];
 function setPage(i){
   if(i===page)return;page=i;
   document.querySelectorAll("[data-go]").forEach(b=>b.setAttribute("aria-selected",+b.dataset.go===i));
@@ -901,13 +871,9 @@ document.addEventListener("click",e=>{
   const mo=e.target.closest("[data-more]");if(mo){if(mo.dataset.more==="rec"){recAll=!recAll;renderTrip();applySkins()}else{lbAll=!lbAll;renderFam();applySkins();drawChart()}return}
   const gm=e.target.closest("[data-game]");if(gm){openGame(gm.dataset.game,gm.dataset.gday,+gm.dataset.gi);return}
   if(e.target.closest("[data-backup]")){backup();return}
-  if(e.target.closest("[data-gmore]")){gOpen=!gOpen;if(!gOpen)gDay=null;renderTrip();applySkins();return}
-  const gp=e.target.closest("[data-gpast]");if(gp){gDay=+gp.dataset.gpast;renderTrip();applySkins();return}
+    const gp=e.target.closest("[data-gpast]");if(gp){gDay=+gp.dataset.gpast;renderGames();applySkins();return}
   if(e.target.closest("[data-foot]")){const n=Date.now();footTaps=footTaps.filter(x=>n-x<3000);footTaps.push(n);
     if(footTaps.length>=5){footTaps=[];const on=LS.get("admin")!=="1";LS.set("admin",on?"1":"0");toast(on?"Firebase usage panel on · only on this phone":"Firebase usage panel off");renderTrip();applySkins()}return}
-  const fdk=e.target.closest("[data-fdk]");if(fdk){foodKind=fdk.dataset.fdk;renderFood();applySkins();return}
-  const flk=e.target.closest("[data-flk]");if(flk){foodLog=flk.dataset.flk;renderFood();applySkins();return}
-  const fpk=e.target.closest("[data-fpk]");if(fpk){foodPark=fpk.dataset.fpk;foodManual=true;renderFood();applySkins();return}
   const ld=e.target.closest("[data-land]");if(ld){const v=ld.dataset.land;stampLand=v==="-1"?null:v;renderStamps();applySkins();$("pStamps").scrollTo(0,0);return}
   const ta=e.target.closest("[data-ta]");if(ta){triviaAnswer(+ta.dataset.ta);return}
   const tl=e.target.closest("[data-tl]");if(tl){timelineTap(+tl.dataset.tl);return}
@@ -942,7 +908,7 @@ $("pkClose").addEventListener("click",closePark);
 $("plClose").addEventListener("click",closePlan);
 $("gameSheet").addEventListener("click",e=>{if(e.target===$("gameSheet"))closeGame()});
 $("gClose").addEventListener("click",closeGame);
-initGames({$,esc,toast,LS,celebrate,onDone(k,day,res){if(ready())save({games:{[day]:{[k]:res}}});renderTrip();renderFam();applySkins();drawChart()}});
+initGames({$,esc,toast,LS,celebrate,onDone(k,day,res){if(ready())save({games:{[day]:{[k]:res}}});renderGames();applySkins()}});
 $("nameSheet").addEventListener("click",e=>{if(e.target===$("nameSheet"))$("nameSheet").hidden=true});
 document.addEventListener("keydown",e=>{
   if(gameOpen()){if(e.key==="Escape"){closeGame();return}if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -968,7 +934,6 @@ async function addItem(n,p,kind,input){
   try{count("w",1);await addDoc(collection(fs,"families",fam,"rides"),Object.assign({name:n,park:p,by:myId,at:Date.now()},kind==="ride"?{}:{kind}));if(input)input.value="";toast("Added "+n)}
   catch(err){toast("Couldn't add that "+KW[kind].one)}
 }
-document.addEventListener("submit",e=>{if(e.target.id!=="fAdd")return;e.preventDefault();const i=$("fAddName");addItem(i.value.trim().slice(0,80),foodPark,foodLog,i)});
 $("addForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const n=$("addName").value.trim().slice(0,80),p=$("addPark").value;
@@ -986,11 +951,11 @@ setInterval(()=>{const d=dayKey(Date.now()),o=Date.now()>=UNLOCK;if(d!==lastDay|
 renderParks();renderAll();
 {const i=HASH.indexOf(location.hash.slice(1));if(i>0){requestAnimationFrame(()=>{go(i,true);setPage(i)})}}
 
-// SPLASH · the app icon while it loads; it fades away once the family's data is on screen (at least ~0.9 s, at most 6 s)
+// SPLASH · the app icon while it loads; it fades away once the family's data is on screen (at least ~2 s, at most 7 s)
 let splashGone=false;
 function hideSplash(){if(splashGone)return;splashGone=true;const el=document.getElementById("splash");if(!el)return;
-  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),700)},Math.max(0,900-performance.now()))}
-setTimeout(hideSplash,6000);
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),1200)},Math.max(0,2000-performance.now()))}
+setTimeout(hideSplash,7000);
 if(!fam){
   hideSplash();
   note("This page needs the private family link. Ask whoever planned the trip to send it to you.");
