@@ -277,24 +277,24 @@ function routeHTML(today,ti){
     s+=now?`<circle cx="${x}" cy="31" r="8" ${GF}/>`:done?`<circle cx="${x}" cy="31" r="5" ${INK}/>`:`<circle cx="${x}" cy="31" r="5" style="fill:var(--bg)" stroke="currentColor" stroke-width="2"/>`;
     s+=T(x,54,pk.join("·"),'font-size="'+(pk.length>1?7.5:9)+'" fill="currentColor" opacity=".65"')});
   let L;
-  if(ti>=0){const pk=dayParks(today);L=[`Day ${ti+1} / ${TRIP.length}`,esc(pk.length>1?pk.map(p=>PSHORT[p]).join(" + "):pk.length?PN[pk[0]]:"Rest day"),"Tap for today's plan"]}
+  if(ti>=0){const pk=dayParks(today);L=["Today",esc(pk.length>1?pk.map(p=>PSHORT[p]).join(" + "):pk.length?PN[pk[0]]:"Rest day"),"Tap for today's plan"]}
   else if(today<TRIP[0]){const n=daysBetween(today,TRIP[0]);L=["The route",`${TRIP.length} days · 4 parks`,`Starts in ${n} day${n>1?"s":""}`]}
   else L=["Trip done ✦",`${TRIP.length} days · 4 parks`,"Jan 4–8"];
   return `<button type="button" class="mg mgroute" data-plan aria-label="The trip route. Open the plan">${`<svg viewBox="0 0 150 60" aria-hidden="true">${s}</svg>`}${mgT(L)}</button>`;
 }
-// MY RANK · today's three games, and how the family did
-let gDay=null,footTaps=[],justStamp=null;
+// MY RANK · the daily games, and how the family did (the points leaderboard is on Family)
+let gDay=null,gOpen=false,footTaps=[],justStamp=null;
 function gamesHub(){
   const today=dayKey(Date.now()),ti=daysBetween(GAME_START,today);
   if(ti<0)return "";
   const last=Math.min(ti,GAME_DAYS-1),i=gDay===null?last:Math.min(gDay,last),day=keyFrom(GAME_START,i),isToday=i===ti;
   const me=meDoc(),res=(p,k)=>p&&p.games&&p.games[day]&&p.games[day][k]||null,mine=k=>res(me,k)||localResult(k,day);
   const fam=named().filter(p=>p.id!==myId&&GAMES.some(([k])=>res(p,k)));
-  return `<h2 class="h" id="gamesH"><span>Disney daily games</span><span class="lbl">#${i+1} · ${esc(keyLabel(day,{month:"short",day:"numeric"}))}</span></h2><span class="h2s">${isToday?"Four Disney puzzles · new every midnight":ti>=GAME_DAYS&&i===last?"More puzzles coming soon":"From the archive"}</span>
-  <div class="gcards">${GAMES.map(([k,n])=>{const r=mine(k);return `<button type="button" class="gcard${r?" done":""}" data-game="${k}" data-gi="${i}" data-gday="${day}">${gameIcon(k)}<b>${n}</b><small>${r?esc(resText(k,r))+(r.ok&&(k!=="t"||r.n>=4)?" ✓":""):"Play"}</small></button>`}).join("")}</div>
-  ${fam.length?`<div class="gscore"><div class="gshd"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}</div>${fam.map(p=>`<div><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}</div>`).join("")}</div>`:""}
-  ${last>0?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last+1)].map((_,j)=>`<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`).join("")}</div>`:""}
-  ${tripBoard()}`;
+  const more=fam.length||last>0,open=gOpen&&more;
+  return `<div class="gmini" id="gamesH"><div class="gmh"><span class="lbl">Disney games · #${i+1}${isToday?"":" · "+esc(keyLabel(day,{month:"short",day:"numeric"}))}</span>${more?`<button type="button" class="gmore" data-gmore aria-expanded="${open}">${open?"Hide ▴":"Past & family ▾"}</button>`:""}</div>
+  <div class="gcards gsm">${GAMES.map(([k,n])=>{const r=mine(k);return `<button type="button" class="gcard${r?" done":""}" data-game="${k}" data-gi="${i}" data-gday="${day}">${gameIcon(k)}<b>${n}</b><small>${r?esc(resText(k,r))+(r.ok&&(k!=="t"||r.n>=4)?" ✓":""):"Play"}</small></button>`}).join("")}</div>
+  ${open?`${fam.length?`<div class="gscore"><div class="gshd"><span></span>${GAMES.map(([,n])=>`<span>${n}</span>`).join("")}</div>${fam.map(p=>`<div><b>${esc(nameOf(p))}</b>${GAMES.map(([k])=>`<span>${esc(resText(k,res(p,k)))||"—"}</span>`).join("")}</div>`).join("")}</div>`:""}
+  ${last>0?`<div class="gpast"><span class="lbl">Past puzzles</span>${[...Array(last+1)].map((_,j)=>`<button type="button" data-gpast="${j}" aria-pressed="${j===i}">#${j+1}</button>`).join("")}</div>`:""}`:""}</div>`;
 }
 
 // one row of a log list: your log, or a ranking with no log
@@ -412,6 +412,19 @@ function usageCard(){if(LS.get("admin")!=="1")return "";
   <p class="un">From ${devs} phone${devs>1?"s":""} so far today. Phones that haven't saved anything yet aren't counted, so the real number can be a bit higher.</p>
   <a class="ulink" href="https://console.firebase.google.com/project/wdw-trip-27/firestore/usage" target="_blank" rel="noopener">Exact numbers in Firebase ↗</a></div>`}
 
+// BACKUP · every person's rankings, notes, games and photos as one file (only on the admin phone)
+const raw={people:[],photos:[],rides:[]};
+function backupCard(){if(LS.get("admin")!=="1")return "";
+  return `<h2 class="h"><span>Backup</span><span class="lbl">Only on this phone</span></h2><span class="h2s">Everyone's rankings, notes, game scores and photos in one file</span>
+  <div class="use bku"><p class="un">${raw.people.length} people · ${raw.photos.length} photo${raw.photos.length===1?"":"s"} · ${raw.rides.length} added item${raw.rides.length===1?"":"s"}. Save it to Files or send it to yourself. Do it at the end of each park day.</p><button type="button" class="bkbtn press" data-backup>Download backup</button></div>`}
+async function backup(){
+  if(!loaded||offline){toast("Connect to the internet first so the backup has everyone's latest");return}
+  const data={app:"WDW Trip '27",saved:new Date().toISOString(),people:raw.people,photos:raw.photos,rides:raw.rides};
+  const name=`wdw-trip-27-backup-${dayKey(Date.now())}.json`,file=new File([JSON.stringify(data)],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"WDW Trip '27 backup"});toast("Backup ready ✦");return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast("Backup downloaded ✦")}
+
 // TRIP LEADERBOARD · points from every puzzle of the trip days, played by the end of the trip
 const LB_KEY=[["Trivia","1 per right answer"],["Groups","4, minus 1 per mistake"],["Mini","3 for solving, +1 for the fastest"],["Timeline","3, 2 or 1 by how many tries"]];
 function boardRows(){const today=dayKey(Date.now()),end=TRIP[TRIP.length-1];
@@ -459,20 +472,19 @@ function renderTrip(){
   const ws=others(),wc={};for(const p of ws)wc[p.id]=0;for(const e of logs)for(const id of e.w)if(id in wc)wc[id]++;
   const maxW=Math.max(1,...Object.values(wc));
   const name=myName();
-  $("pTrip").innerHTML=topRow("MY RANK")+heroHTML(today,ti,name)+factHTML()+
-  `  <div class="specs"><div><span class="lbl">Date</span><b>${ti>=0?esc(keyLabel(today,{weekday:"short"}))+" · ":""}${esc(keyLabel(today,{month:"short",day:"numeric"}))}</b></div><div><span class="lbl">${dayL}</span><b>${dayV}</b></div><div><span class="lbl">Today</span><b>${nToday} ride${nToday===1?"":"s"}</b></div></div>
+  $("pTrip").innerHTML=topRow("MY RANK")+heroHTML(today,ti,name)+factHTML()+gamesHub()+`
   ${routeHTML(today,ti)}
   ${renderPlan()}
-  <div class="big"><b>${ranked}<small>/ ${rides().length}</small></b><p>attractions ranked<span>${tripLogs.length} ride${tripLogs.length===1?"":"s"} logged this trip${tripSn?` · ${tripSn} snack${tripSn===1?"":"s"}`:""}${tripMe?` · ${tripMe} meal${tripMe===1?"":"s"}`:""}</span></p></div>
+  <div class="big"><b>${ranked}<small>/ ${rides().length}</small></b><p>attractions ranked<span>${tripLogs.length} ride${tripLogs.length===1?"":"s"} logged this trip${ti>=0?` · ${nToday} today`:""}${tripSn?` · ${tripSn} snack${tripSn===1?"":"s"}`:""}${tripMe?` · ${tripMe} meal${tripMe===1?"":"s"}`:""}</span></p></div>
   <div class="tsum">${TIERS.map(([k,n])=>`<div title="${esc(n)}">${ring(k,"sm")}<b>${dc[k]||0}</b></div>`).join("")}</div>
   ${renderNow()}
-  ${gamesHub()}
   ${TRIP.includes(today)?(()=>{const ph=photoOf(myId,today);return `<h2 class="h"><span>Photo of the day</span><span class="lbl">${esc(dayShort(today))}</span></h2><span class="h2s">Your one favourite from today</span>
   <button type="button" class="potd${ph?" has":""}" data-pday="${today}" aria-label="${ph?"Your photo of the day":"Pick today's favourite photo"}">${ph?`<img src="${ph.thumb}" alt=""><span class="cap">${ph.cap?"“"+esc(ph.cap)+"”":"Tap to view or change"}</span>`:`<span class="plus" aria-hidden="true">+</span><span>Pick today's favourite photo</span><small>One per day · the family sees it in the trip album</small>`}</button>`})():""}
   <h2 class="h"><span>Recently logged</span>${myPending&&!unsent.size?`<span class="lbl sync">Waiting for signal</span>`:""}</h2><div class="colhead"><span>YOUR TIER · RIDE</span><span>FAMILY AVG</span></div>
   <ul class="rec">${!loaded&&fam&&!items.length?'<li class="skel"></li>'.repeat(3):recent}</ul>${items.length||(!loaded&&fam)?"":`<p class="empty">Nothing yet. Tap LOG after your first ride.</p>`}${items.length>12?`<button type="button" class="more" data-more="rec">${recAll?"Show fewer ▴":`Show all ${items.length} ▾`}</button>`:""}
   ${ws.length?`<h2 class="h">Rode with</h2><span class="h2s">Who was in your ride vehicle</span><div class="with">${ws.map(p=>`<div><span class="circ">${esc(initial(p))}</span><b>${esc(nameOf(p))}</b><small>${wc[p.id]} ride${wc[p.id]===1?"":"s"} together</small><span class="bar"><i style="width:${wc[p.id]/maxW*100}%"></i></span></div>`).join("")}</div>`:""}
   ${usageCard()}
+  ${backupCard()}
   <div class="foot" data-foot><span>WDW TRIP '27</span><span>✦</span><span>JAN 4–8</span></div>`;
 }
 
@@ -505,7 +517,7 @@ function renderList(){
     const done=all.filter(r=>tierOf(mt[r.id])).length;
     return `<div class="banner" style="--pc:${pc(p)}"><div class="art a-${p}" role="img" aria-label="${esc(n)}"><i></i><i></i></div><div><span class="lbl">[ ${p} ]</span><h3 class="h">${esc(n)}</h3><div class="prog">${pad(done)} / ${all.length} ${kw.verb}</div></div></div><ul class="rl">`+
       rs.map(r=>{const t=tierOf(mt[r.id]);return `<li><button type="button" data-r="${esc(r.id)}" aria-label="${esc(r.name)}${t?", "+esc(TN[t]):", not ranked"}"><span>${esc(r.name)}</span><span class="x">${cnt[r.id]?"×"+cnt[r.id]:""}</span>${ring(t,"sm")}</button></li>`}).join("")+`</ul>`}).join("")||`<p class="empty" style="margin-top:20px">No ${kw.one}s match. Add it below if it's missing.</p>`;
-  const last=logs.filter(e=>kindOf(itemById(e.r))===logKind).sort((a,b)=>b.at-a.at)[0],lr=last&&itemById(last.r);
+  const tdy=dayKey(Date.now()),last=logs.filter(e=>e.k===tdy&&kindOf(itemById(e.r))===logKind&&itemById(e.r).park===park).sort((a,b)=>b.at-a.at)[0],lr=last&&itemById(last.r);
   $("quickL").textContent=`Near your last ${kw.one}`;
   $("quickBox").hidden=!lr;
   if(lr){
@@ -600,6 +612,7 @@ function renderFam(){
   ${rows.length?`<ul class="dsl">${TIERS.map(([k,nm])=>{const c=dc[k]||0,rr=rows.some(o=>tierFor(o.avg)===k);return `<li><button type="button" data-jt="${k}" aria-pressed="${lbTier===k}"${rr?"":" disabled"} aria-label="${esc(nm)}: ${c} ratings">${ring(k,"xs")}<span class="bar"><i style="width:${c/dmax*100}%;background:var(--${k})"></i></span><b>${c} · ${dn?Math.round(c/dn*100):0}%</b></button></li>`}).join("")}</ul>
   <ol class="lb">${lshown.map(o=>`<li><button type="button" data-r="${esc(o.r.id)}"><span class="rk">${pad(o.rk)}</span><span><b>${esc(o.r.name)}</b><small><span class="pd" style="--pc:${pc(o.r.park)}"></span>${o.r.park}${who?" · "+esc(TN[tierFor(o.avg)]):` · ${o.n} rating${o.n===1?"":"s"}`}</small></span><span class="sc">${who?ring(tierFor(o.avg),"sm"):`<b>${fmt1(o.avg)}</b><span class="dist">${TIERS.map(([k])=>o.c[k]?`<i style="flex:${o.c[k]};background:var(--${k})"></i>`:"").join("")}</span>`}</span></button></li>`).join("")}</ol>
   ${lr.length>10?`<button type="button" class="more" data-more="lb">${lbAll?"Show fewer ▴":`Show all ${lr.length} ▾`}</button>`:""}`:`<p class="empty">Nothing ranked here yet.</p>`}`}
+  ${tripBoard()}
   <h2 class="h"><span>Trip awards</span><span class="lbl">${open?"Final":"Jan 9"}</span></h2><span class="h2s">${open?"Final results from the trip.":"Locked until Saturday, Jan 9 at 12:00 am."}</span>
   <div class="aws">${AWARDS.map(([k,t],i)=>{const a=A[k];return `<div class="aw${a?" won":""}"><span class="circ">${a?"✦":pad(i+1)}</span><b>${t}</b>${open?(a?`<span>${esc(a.who)}</span><small>${esc(a.st)}</small>`:`<small>Not enough rankings</small>`):""}</div>`}).join("")}</div>
   <div class="foot"><span>WDW TRIP '27</span><span>✦</span><span>FAMILY RANKS</span></div>`;
@@ -887,6 +900,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#nameBtn")){if(fam)openJoin();else note("This page needs the private family link. Ask whoever planned the trip to send it to you.");return}
   const mo=e.target.closest("[data-more]");if(mo){if(mo.dataset.more==="rec"){recAll=!recAll;renderTrip();applySkins()}else{lbAll=!lbAll;renderFam();applySkins();drawChart()}return}
   const gm=e.target.closest("[data-game]");if(gm){openGame(gm.dataset.game,gm.dataset.gday,+gm.dataset.gi);return}
+  if(e.target.closest("[data-backup]")){backup();return}
+  if(e.target.closest("[data-gmore]")){gOpen=!gOpen;if(!gOpen)gDay=null;renderTrip();applySkins();return}
   const gp=e.target.closest("[data-gpast]");if(gp){gDay=+gp.dataset.gpast;renderTrip();applySkins();return}
   if(e.target.closest("[data-foot]")){const n=Date.now();footTaps=footTaps.filter(x=>n-x<3000);footTaps.push(n);
     if(footTaps.length>=5){footTaps=[];const on=LS.get("admin")!=="1";LS.set("admin",on?"1":"0");toast(on?"Firebase usage panel on · only on this phone":"Firebase usage panel off");renderTrip();applySkins()}return}
@@ -927,7 +942,7 @@ $("pkClose").addEventListener("click",closePark);
 $("plClose").addEventListener("click",closePlan);
 $("gameSheet").addEventListener("click",e=>{if(e.target===$("gameSheet"))closeGame()});
 $("gClose").addEventListener("click",closeGame);
-initGames({$,esc,toast,LS,celebrate,onDone(k,day,res){if(ready())save({games:{[day]:{[k]:res}}});renderTrip();applySkins()}});
+initGames({$,esc,toast,LS,celebrate,onDone(k,day,res){if(ready())save({games:{[day]:{[k]:res}}});renderTrip();renderFam();applySkins();drawChart()}});
 $("nameSheet").addEventListener("click",e=>{if(e.target===$("nameSheet"))$("nameSheet").hidden=true});
 document.addEventListener("keydown",e=>{
   if(gameOpen()){if(e.key==="Escape"){closeGame();return}if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -971,7 +986,13 @@ setInterval(()=>{const d=dayKey(Date.now()),o=Date.now()>=UNLOCK;if(d!==lastDay|
 renderParks();renderAll();
 {const i=HASH.indexOf(location.hash.slice(1));if(i>0){requestAnimationFrame(()=>{go(i,true);setPage(i)})}}
 
+// SPLASH · the app icon while it loads; it fades away once the family's data is on screen (at least ~0.9 s, at most 6 s)
+let splashGone=false;
+function hideSplash(){if(splashGone)return;splashGone=true;const el=document.getElementById("splash");if(!el)return;
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),700)},Math.max(0,900-performance.now()))}
+setTimeout(hideSplash,6000);
 if(!fam){
+  hideSplash();
   note("This page needs the private family link. Ask whoever planned the trip to send it to you.");
 }else{
   note("Loading your family's rankings…");
@@ -987,7 +1008,7 @@ if(!fam){
       if(started)return;started=true;
       onSnapshot(collection(fs,"families",fam,"people"),{includeMetadataChanges:true},s=>{
         tally("people",s);
-        people=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+        people=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));if(!s.metadata.fromCache||!raw.people.length)raw.people=people;
         const md=myId&&s.docs.find(d=>d.id===myId);myPending=!!(md&&md.metadata&&md.metadata.hasPendingWrites);
         const off=s.metadata.fromCache;offline=off;
         // live data, or this phone's saved copy if it already has your list (no signal at the park)
@@ -996,19 +1017,19 @@ if(!fam){
           if(!myId||!meDoc())openJoin();
         }
         clearTimeout(offT);if(loaded){if(off)offT=setTimeout(()=>note("No signal right now. You can still log rides; they'll sync when you're back online."),5000);else note("")}
-        renderAll();
-      },e=>{clearTimeout(tm);note(e&&e.code==="permission-denied"?"This link isn't working. Ask for the family link again.":"Couldn't load the family's rankings. Reopen the page to try again.")});
+        renderAll();if(loaded)hideSplash();
+      },e=>{clearTimeout(tm);hideSplash();note(e&&e.code==="permission-denied"?"This link isn't working. Ask for the family link again.":"Couldn't load the family's rankings. Reopen the page to try again.")});
       onSnapshot(collection(fs,"families",fam,"photos"),s=>{
-        tally("photos",s);
+        tally("photos",s);raw.photos=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
         photos=s.docs.map(d=>{const x=d.data();return{id:d.id,by:String(x.by||""),day:String(x.day||""),thumb:String(x.thumb||""),cap:String(x.cap||"").slice(0,60),at:+x.at||0}}).filter(x=>x.by&&x.thumb.startsWith("data:image/")&&TRIP.includes(x.day));
         renderAll();
         if(viewId&&!photos.some(x=>x.id===viewId))closeView();
       },()=>{});
       onSnapshot(collection(fs,"families",fam,"rides"),s=>{
-        tally("rides",s);
+        tally("rides",s);raw.rides=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
         custom=s.docs.map(d=>{const x=d.data(),k=String(x.kind||"ride");return{id:"c-"+d.id,name:String(x.name||"").slice(0,80),park:String(x.park||""),kind:KW[k]?k:"ride",custom:1}}).filter(r=>r.name&&PN[r.park]);
         renderAll();
       },()=>{});
     });
-  }catch(e){clearTimeout(tm);note("Couldn't start. Reopen the page to try again.")}
+  }catch(e){clearTimeout(tm);hideSplash();note("Couldn't start. Reopen the page to try again.")}
 }

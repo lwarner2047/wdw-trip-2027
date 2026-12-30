@@ -23,6 +23,7 @@ for k in 'SABCD':  # character masks: two-tone rings
 for p in ['MK','EP','HS','AK']:  # park art: silhouette + ink
     h=h.replace('{{%ss}}'%p,uri(mask(Image.open('art/%s-sil.png'%p),.7))).replace('{{%si}}'%p,uri(mask(Image.open('art/%s-ink.png'%p),.7)))
 h=h.replace('{{GRAIN}}',uri(Image.open('art/grain.png'),'PNG'))
+h=h.replace('{{ICON}}',uri(Image.open('art/icon-full.png').convert('RGB').resize((440,440),Image.LANCZOS)))  # splash: the icon art, square
 left=re.findall(r'\{\{\w+\}\}',h)
 assert not left,left
 js=re.sub(r'</(script)',r'<\\/\1',open('app.js').read(),flags=re.I)

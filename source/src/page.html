@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0c2a55" id="themeColor">
 <meta name="robots" content="noindex">
+<script>try{var k=localStorage.getItem("wdw27.skin");if(/^(blue|cream|pink|wine)$/.test(k))document.documentElement.dataset.skin=k}catch(e){}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=3">
 <link rel="icon" href="icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -396,6 +397,16 @@ h2 .sync{font-size:10px}
 .gcard b{font-weight:600;font-size:15px}
 .gcard small{font:500 10.5px "IBM Plex Mono",monospace;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase;color:var(--mute)}
 .gcard.done small{color:var(--ink);font-weight:600}
+.gmini{margin:14px 0 18px}
+.gmh{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px}
+.gmore{border:0;background:none;padding:6px 0;min-height:32px;color:var(--mute);font:500 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.gcards.gsm{gap:8px;margin:4px 0 0}
+.gsm .gcard{gap:2px;padding:10px 2px 9px;border-radius:15px}
+.gsm .gcard svg{width:26px;height:26px}
+.gsm .gcard b{font-size:13.5px}
+.gsm .gcard small{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.gmini .gscore{margin:12px 0 0}
+.gmini .gpast{margin:12px 0 0}
 .gscore{display:grid;gap:2px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--well);box-shadow:inset 2px 2px 6px var(--lo),inset -2px -2px 6px var(--hi);font:500 12px "IBM Plex Mono",monospace}
 .gscore>div{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(4,minmax(0,1fr));gap:4px;align-items:center;padding:3px 0}
 .gscore b{font:600 13.5px "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -592,6 +603,27 @@ h2 .sync{font-size:10px}
 @keyframes lmst{0%,38%{transform:rotate(-4deg) scale(1.3);opacity:0}52%{transform:rotate(-4deg) scale(.96);opacity:1}100%{transform:rotate(-4deg) scale(1);opacity:1}}
 @keyframes lmh{0%{transform:translate(-50%,-70%) rotate(20deg);opacity:0}30%{transform:translate(-50%,-30%) rotate(8deg);opacity:1}48%{transform:translate(-50%,62%) rotate(0);opacity:1}62%{transform:translate(-50%,58%) rotate(0);opacity:1}100%{transform:translate(10%,-90%) rotate(28deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lm,.lmst,.lmst .apm,.lmt,.lmgo,.acell.new .hinge,.acell.new .apm{animation:none}.lmh{display:none}}
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--bg);background:linear-gradient(172deg,var(--gtop) 0%,var(--bg) 45%,var(--gbot) 100%);transition:opacity .5s ease,visibility 0s .5s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .spw{position:relative;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+#splash.out .spw{transform:scale(1.14)}
+#splash .spi{position:relative;width:min(56vw,220px);aspect-ratio:1;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.4);animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+#splash img{display:block;width:100%;height:100%;object-fit:cover}
+#splash .shine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.42) 50%,transparent 70%);transform:translateX(-130%);animation:spSh 1.8s .55s ease-in-out infinite}
+#splash .tw{position:absolute;font-style:normal;color:var(--gold);line-height:1;opacity:0;animation:spTw 1.8s ease-in-out infinite}
+#splash .t1{top:-18px;right:-18px;font-size:20px;animation-delay:.5s}
+#splash .t2{bottom:6px;left:-20px;font-size:12px;animation-delay:1.1s}
+#splash .t3{top:20px;left:-12px;font-size:9px;animation-delay:1.5s}
+#splash b{font:500 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.24em;color:var(--ink);opacity:.72;animation:spIn .7s .18s both}
+@keyframes spIn{from{opacity:0;transform:scale(.86) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spSh{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
+@keyframes spTw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){#splash .spi,#splash b{animation:none}#splash .shine,#splash .tw{display:none}#splash.out .spw{transform:none}}
+.bku{display:grid;gap:12px}
+.bkbtn{border:0;min-height:44px;border-radius:99px;background:var(--gold);color:var(--ongold);font:600 15px "Space Grotesk",sans-serif}
+ol.lb button>span:nth-child(2)>b{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mgpod .mgt>*,.mgpod .mgr{white-space:normal;overflow:visible}
 .use{display:grid;gap:10px;margin:0 0 14px;padding:14px;border-radius:16px;background:var(--well);box-shadow:inset 2px 2px 6px var(--lo),inset -2px -2px 6px var(--hi)}
 .uv{margin:0;font:600 15px "Space Grotesk",sans-serif}
 .uv::before{content:"● ";color:var(--ink);opacity:.5}
@@ -693,6 +725,7 @@ button.mg{width:100%;border:0;background:none;padding:0;text-align:left;font:inh
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spw"><div class="spi"><img src="{{ICON}}" alt=""><i class="shine"></i></div><i class="tw t1">✦</i><i class="tw t2">✦</i><i class="tw t3">✦</i></div><b>WDW TRIP '27</b></div>
 <div class="app">
   <div class="pager" id="pager">
     <section class="page pg-trip" id="pTrip" aria-label="My rank"></section>
