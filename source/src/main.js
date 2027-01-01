@@ -152,6 +152,10 @@ const named=()=>people.filter(p=>p.name);
 const others=()=>named().filter(p=>p.id!==myId);
 const personById=id=>people.find(p=>p.id===id);
 const initial=p=>(nameOf(p).match(/[A-Za-z0-9]/)||["?"])[0].toUpperCase();
+// PROFILE PICTURES · MagicBand faces, matched to a first name (names are kept as short hashes, not written out here)
+const AV={1889282989:"r2",2778538424:"r2",767379387:"r2",4094485955:"r2dome",3797990236:"mickpink",2145812267:"tink",3916159450:"hunny",3442517651:"firstvisit",4124832634:"firstvisit",1874963996:"firstvisit",3480940856:"mickwhite"};
+const avKey=p=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(nameOf(p).toLowerCase().replace(/[^a-z]/g,"")))h=Math.imul(h^c,0x01000193)>>>0;return AV[h]||null};
+const puck=(p,cls="")=>{const k=avKey(p);return k?`<span class="puck ${cls}"><img src="av-${k}.webp" alt="" decoding="async"></span>`:`<span class="puck blank ${cls}">${esc(initial(p))}</span>`};
 const joinN=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" & "+a[a.length-1];
 const ring=(t,c="")=>t?`<span class="ring t-${t}${c?" "+c:""}" aria-hidden="true"><i></i></span>`:`<span class="ring none${c?" "+c:""}" aria-hidden="true"></span>`;
 // a person's logs: {id,r,t,at,p,w,n}, newest first
@@ -473,7 +477,7 @@ function renderTrip(){
   <div class="potd lock" role="note"><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Unlocks ${esc(md)}</span><small>Pick one favourite photo each day of the trip · the family sees it in the trip album</small></div>`})():""}
   <h2 class="h"><span>Recently logged</span>${myPending&&!unsent.size?`<span class="lbl sync">Waiting for signal</span>`:""}</h2><div class="colhead"><span>YOUR TIER · RIDE</span><span>FAMILY AVG</span></div>
   <ul class="rec">${!loaded&&fam&&!items.length?'<li class="skel"></li>'.repeat(3):recent}</ul>${items.length||(!loaded&&fam)?"":`<p class="empty">Nothing yet. Tap LOG after your first ride.</p>`}${items.length>12?`<button type="button" class="more" data-more="rec">${recAll?"Show fewer ▴":`Show all ${items.length} ▾`}</button>`:""}
-  ${ws.length?`<h2 class="h">Rode with</h2><span class="h2s">Who was in your ride vehicle</span><div class="with">${ws.map(p=>`<div><span class="circ">${esc(initial(p))}</span><b>${esc(nameOf(p))}</b><small>${wc[p.id]} ride${wc[p.id]===1?"":"s"} together</small><span class="bar"><i style="width:${wc[p.id]/maxW*100}%"></i></span></div>`).join("")}</div>`:""}
+  ${ws.length?`<h2 class="h">Rode with</h2><span class="h2s">Who was in your ride vehicle</span><div class="with">${ws.map(p=>`<div>${puck(p)}<b>${esc(nameOf(p))}</b><small>${wc[p.id]} ride${wc[p.id]===1?"":"s"} together</small><span class="bar"><i style="width:${wc[p.id]/maxW*100}%"></i></span></div>`).join("")}</div>`:""}
   ${usageCard()}
   ${backupCard()}
   <div class="foot" data-foot><span>WDW TRIP '27</span><span>✦</span><span>JAN 4–8</span></div>`;
@@ -591,7 +595,7 @@ function renderFam(){
   <div class="fstats"><div><span class="lbl">Family avg</span><b>${n?`${fmt1(tot)} · ${esc(TN[tierFor(tot)])}`:"—"}</b></div><div><span class="lbl">Party</span><b>${ps.length} ${ps.length===1?"person":"people"}</b></div><div><span class="lbl">Ratings</span><b>${n}</b></div></div>
   <h2 class="h" id="partyH">The party</h2><span class="h2s">${who?"Tap again or ✕ for the whole family":"Tap someone to see their rankings"}</span>
   <div class="ppl">${ps.map(p=>{const t=tiersOf(p),v=Object.entries(t).filter(([id,x])=>tierOf(x)&&rideById(id)),a=v.length?v.reduce((q,[,x])=>q+SCORE[x.t],0)/v.length:0;
-    return `<button type="button" data-f="${esc(p.id)}" aria-pressed="${famSel===p.id}"><span class="circ">${esc(initial(p))}</span><b>${esc(nameOf(p))}${p.id===myId?" (me)":""}</b><small>${v.length} ranked${v.length?`<br>avg ${fmt1(a)}`:"<br>&nbsp;"}</small></button>`}).join("")}</div>
+    return `<button type="button" data-f="${esc(p.id)}" aria-pressed="${famSel===p.id}">${puck(p)}<b>${esc(nameOf(p))}${p.id===myId?" (me)":""}</b><small>${v.length} ranked${v.length?`<br>avg ${fmt1(a)}`:"<br>&nbsp;"}</small></button>`}).join("")}</div>
   ${who?personPanel(who,rows,dc,dn,pl):`<h2 class="h">Live from the parks</h2>
   ${ev.length?`<ul class="feed">${ev.map(e=>{const r=itemById(e.r);return `<li><button type="button" data-r="${esc(r.id)}">${ring(e.t,"sm")}<p><b style="font-weight:600">${e.p.id===myId?"You":esc(nameOf(e.p))}</b> ${e.log?"logged":"ranked"} ${esc(r.name)}<br><small>${esc(TN[e.t])} · ${e.log&&dayKey(e.at)!==dayKey(Date.now())?esc(dayWord(dayKey(e.at)))+" · "+PERN[e.per]:e.at?esc(ago(e.at)):"earlier"}</small></p></button></li>`}).join("")}</ul>`:`<p class="empty">Nobody has logged a ride yet.</p>`}
   ${photos.length||TRIP.includes(dayKey(Date.now()))?`<h2 class="h"><span>Trip album</span><span class="lbl">${photos.length} photo${photos.length===1?"":"s"}</span></h2><span class="h2s">Everyone's favourite from each day</span>
@@ -621,7 +625,7 @@ function personPanel(who,rows,dc,dn,pl){
       tm=`<div class="tmatch">${mg(mgTarget(pct),[`Same${" ".repeat(3)}${same}`,`Close${" ".repeat(2)}${close}`,`Split${" ".repeat(2)}${d.length-same-close}`,`Taste match · ${d.length} rides`],"mgtm")}</div>`}
     else tm=`<p class="tm0">Rank a few of the same rides to see how your taste matches.</p>`}
   return `<section class="pp soft" id="ppPanel" aria-label="${nm}'s rankings">
-  <div class="pph"><span class="circ">${esc(initial(who))}</span><div><h3 class="h">${me?"Your rankings":nm+"'s rankings"}</h3><small>${all.length?`${all.length} ranked · avg ${fmt1(avg)} · ${esc(TN[tierFor(avg)])}`:"Nothing ranked yet"}${pl!=="All parks"?" · "+esc(pl):""}</small></div><button type="button" class="ppx" data-f="avg" aria-label="Back to the family view">✕</button></div>
+  <div class="pph">${puck(who,"lg")}<div><h3 class="h">${me?"Your rankings":nm+"'s rankings"}</h3><small>${all.length?`${all.length} ranked · avg ${fmt1(avg)} · ${esc(TN[tierFor(avg)])}`:"Nothing ranked yet"}${pl!=="All parks"?" · "+esc(pl):""}</small></div><button type="button" class="ppx" data-f="avg" aria-label="Back to the family view">✕</button></div>
   ${dn?(()=>{const c=TIERS.map(([k])=>dc[k]||0),top=TIERS[c.indexOf(Math.max(...c))][1];return mg(mgSpread(c),["Mostly",esc(top),`${dn} ranked${pl!=="All parks"?" · "+esc(pl):""}`],"mgsp")})():""}
   ${tm}
   ${rows.length?`<ul class="dsl">${TIERS.map(([k,n])=>{const c=dc[k]||0;return `<li><button type="button" data-jt="${k}" aria-pressed="${lbTier===k}"${c?"":" disabled"} aria-label="${esc(n)}: ${c} rides">${ring(k,"xs")}<span class="bar"><i style="width:${dn?c/Math.max(...TIERS.map(([q])=>dc[q]||0))*100:0}%;background:var(--${k})"></i></span><b>${c}</b></button></li>`}).join("")}</ul>${groups}`
@@ -719,7 +723,7 @@ function openSheet(id,logId){
   $("shS").innerHTML=`<span><span class="pd" style="--pc:${pc(r.park)}"></span>${esc(PN[r.park])}</span><span>${mine.length?`↻ ${kw.again} #${mine.length+1}`:"First time logging it"}</span>${lg?`<span>Opened from ${esc(dayWord(lg.k))} · ${PERN[lg.p]}</span>`:""}`;
   $("pick").innerHTML=TIERS.map(([t,n])=>`<button type="button" data-t="${t}" style="--c:var(--${t})">${ring(t)}<span>${esc(n)}<small>Tier ${t}</small></span><span class="ck" aria-hidden="true">✓</span></button>`).join("");
   const os=others();$("wpBox").hidden=!os.length;
-  $("wp").innerHTML=os.map(p=>`<button type="button" data-w="${esc(p.id)}" aria-pressed="${pickW.includes(p.id)}"><span class="circ">${esc(initial(p))}</span>${esc(nameOf(p))}</button>`).join("");
+  $("wp").innerHTML=os.map(p=>`<button type="button" data-w="${esc(p.id)}" aria-pressed="${pickW.includes(p.id)}">${puck(p,"sm")}${esc(nameOf(p))}</button>`).join("");
   logging=false;$("go").innerHTML="Log it ✦";
   $("shN").value="";
   $("shDel").hidden=!lg;$("shRemove").hidden=!cur;
@@ -836,7 +840,7 @@ $("pvRemove").addEventListener("click",removePhoto);
 // join / rename
 function openJoin(){
   const list=named();
-  $("joinWho").innerHTML=list.length?`<p class="sub">Already joined on another phone? Tap your name.</p><div class="ppl2">`+list.map(p=>`<button type="button" data-me="${esc(p.id)}" aria-pressed="${p.id===myId}">${esc(nameOf(p))}</button>`).join("")+`</div><p class="sub">Or type a name to join as someone new.</p>`:"";
+  $("joinWho").innerHTML=list.length?`<p class="sub">Already joined on another phone? Tap your name.</p><div class="ppl2">`+list.map(p=>`<button type="button" data-me="${esc(p.id)}" aria-pressed="${p.id===myId}">${puck(p,"sm")}<span>${esc(nameOf(p))}</span></button>`).join("")+`</div><p class="sub">Or type a name to join as someone new.</p>`:"";
   $("nameIn").value=myName();$("nameErr").textContent="";$("nameErr").dataset.n="";
   $("nmT").textContent=myName()?"Change your name":"Welcome to WDW Trip '27!";
   $("nameSheet").hidden=false;
